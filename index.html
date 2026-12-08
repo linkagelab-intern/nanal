@@ -37,9 +37,22 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 /* 녹음 탭 */
 #rec .center{position:absolute;inset:0 0 170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 .bigmic{width:148px;height:148px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;box-shadow:0 0 0 14px var(--yellow-soft);transition:.2s}
-.bigmic svg{width:58px;fill:var(--gold)}
-.bigmic.live{animation:pulse 1.3s infinite;background:#F2C94C}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(246,218,110,.8)}100%{box-shadow:0 0 0 34px rgba(246,218,110,0)}}
+.bigmic{position:relative}
+.bigmic .mic{width:58px;fill:var(--gold);transition:opacity .25s,transform .25s}
+.bigmic.live{animation:pulse 1.6s infinite;background:#DDF1FA}
+.bigmic.live .mic{opacity:0;transform:scale(.6)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(41,166,220,.45)}100%{box-shadow:0 0 0 34px rgba(41,166,220,0)}}
+/* 녹음 중: 경청하는 캐릭터 (끄덕 + 깜빡) */
+.buddy{position:absolute;inset:0;overflow:visible;width:100%;height:100%;opacity:0;transform:scale(.6);transition:opacity .3s,transform .4s cubic-bezier(.34,1.56,.64,1)}
+.bigmic.live .buddy{opacity:1;transform:scale(1)}
+.buddy .head,.buddy .eyes,.buddy .eye{transform-box:fill-box;transform-origin:center}
+.bigmic.live .buddy .head{animation:nodHead 2.6s ease-in-out infinite}
+.bigmic.live .buddy .eyes{animation:nodEyes 2.6s ease-in-out infinite}
+.bigmic.live .buddy .eye{animation:blink 3.8s infinite}
+@keyframes nodHead{0%,45%,100%{transform:translateY(0) scaleY(1)}12%,32%{transform:translateY(3px) scaleY(.97)}22%{transform:translateY(0) scaleY(1)}}
+@keyframes nodEyes{0%,45%,100%{transform:translateY(0)}12%,32%{transform:translateY(6px)}22%{transform:translateY(0)}}
+@keyframes blink{0%,60%,66%,100%{transform:scaleY(1)}63%{transform:scaleY(.08)}}
+@media (prefers-reduced-motion:reduce){.bigmic.live,.bigmic.live .buddy *{animation:none!important}}
 .recstate{font-size:15px;color:var(--sub);text-align:center;line-height:1.5}
 .inputrow{position:absolute;left:16px;right:16px;bottom:100px;display:flex;align-items:flex-end;gap:8px;background:var(--white);border:1px solid var(--line);border-radius:26px;padding:6px}
 .inputrow textarea{flex:1;border:none;outline:none;resize:none;font:inherit;font-size:15px;max-height:120px;padding:9px 4px;background:none}
@@ -225,7 +238,10 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
     <div class="center">
       <p class="small" id="recDate"></p>
       <button class="bigmic" id="bigMic" aria-label="녹음">
-        <svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+        <svg class="buddy" viewBox="0 0 100 100" aria-hidden="true"><g class="head"><circle cx="50" cy="50" r="50" fill="#29A6DC"/>
+          <g class="eyes"><g class="eye"><circle cx="37" cy="40" r="13" fill="#fff"/><circle cx="37" cy="40.5" r="7.5" fill="#2B2B2B"/></g>
+          <g class="eye"><circle cx="63" cy="40" r="13" fill="#fff"/><circle cx="63" cy="40.5" r="7.5" fill="#2B2B2B"/></g></g></g></svg>
+        <svg class="mic" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
       </button>
       <p class="recstate" id="recState">오늘 하루, 편하게 말해주세요.<br>버튼을 누르면 녹음이 시작돼요.</p>
     </div>
