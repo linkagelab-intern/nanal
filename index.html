@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF9EC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>나날</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --bg:#FFF9EC; --card:#FFF6D8; --yellow:#F6DA6E; --yellow-soft:#FDF3D3;
+  --gold:#B8902A; --ink:#1E1E1E; --sub:#8A8578; --mute:#D8CFBB; --line:#E6E0D2; --white:#fff;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#eee}
+body{font-family:Pretendard,-apple-system,sans-serif;color:var(--ink);display:flex;justify-content:center}
+button{font:inherit;border:none;background:none;cursor:pointer;color:inherit}
+#app{width:100%;max-width:430px;height:100dvh;background:var(--bg);position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;bottom:0;overflow-y:auto;padding:28px 22px 130px;display:none}
+.screen.on{display:block}
+h1{font-size:22px;font-weight:700;margin-bottom:22px}
+.hero{font-size:26px;font-weight:800;line-height:1.38;margin:30px 0 8px}
+.hl{background:linear-gradient(transparent 72%,var(--yellow) 72%)}
+.small{font-size:12px;color:var(--sub)}
+
+/* 탭바 */
+.tabbar{position:absolute;left:16px;right:16px;bottom:18px;height:68px;background:var(--yellow-soft);border-radius:40px;display:flex;align-items:center;justify-content:space-around;padding:0 8px;box-shadow:0 4px 18px rgba(184,144,42,.12);z-index:20}
+.tab{display:flex;align-items:center;gap:8px;height:52px;padding:0 16px;border-radius:30px;color:var(--mute);transition:.2s}
+.tab span{display:none;font-weight:700;font-size:15px}
+.tab.on{background:var(--yellow);color:var(--gold);padding:0 22px}
+.tab.on span{display:inline}
+.tab svg{width:24px;height:24px;fill:currentColor}
+
+/* 녹음 탭 */
+#rec .center{position:absolute;inset:0 0 170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.bigmic{width:148px;height:148px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;box-shadow:0 0 0 14px var(--yellow-soft);transition:.2s}
+.bigmic svg{width:58px;fill:var(--gold)}
+.bigmic.live{animation:pulse 1.3s infinite;background:#F2C94C}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(246,218,110,.8)}100%{box-shadow:0 0 0 34px rgba(246,218,110,0)}}
+.recstate{font-size:15px;color:var(--sub);text-align:center;line-height:1.5}
+.inputrow{position:absolute;left:16px;right:16px;bottom:100px;display:flex;align-items:flex-end;gap:8px;background:var(--white);border:1px solid var(--line);border-radius:26px;padding:6px}
+.inputrow textarea{flex:1;border:none;outline:none;resize:none;font:inherit;font-size:15px;max-height:120px;padding:9px 4px;background:none}
+.ibtn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--gold);font-size:24px}
+.ibtn svg{width:20px;fill:currentColor}
+.ibtn.send{background:var(--yellow)}
+.thumb{position:absolute;left:22px;bottom:160px;display:flex;gap:6px;align-items:center}
+.thumb img{width:54px;height:54px;object-fit:cover;border-radius:10px;border:2px solid var(--yellow)}
+.thumb button{font-size:12px;color:var(--sub)}
+
+/* 달력 */
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.calhead b{font-size:20px}
+.calhead button{color:#bbb;font-size:22px;padding:0 8px}
+.week,.days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.week{font-size:12px;color:var(--sub);margin-bottom:8px}
+.days{gap:6px}
+.day{aspect-ratio:512/668;display:flex;flex-direction:column;align-items:stretch;padding:5px 0 0 6px;font-size:13px;font-weight:700;color:#555;border-radius:10px;text-align:left;background:transparent}
+.day .num{line-height:1}
+.day .emo{flex:1;display:grid;place-items:center;padding:0 6px 4px 0}
+.day .emo .face{width:78%}
+.day.has{background:transparent}
+.day.has .num{color:#000;font-weight:800}
+.day.today .num{color:var(--gold)}
+.day.today{box-shadow:inset 0 0 0 2px var(--yellow)}
+.face{display:block;width:100%;height:auto}
+.day.future{color:#ccc;pointer-events:none}
+.day:active{background:var(--yellow-soft)}
+
+/* 그림일기 */
+.sheet{position:absolute;inset:0;background:var(--bg);z-index:30;overflow-y:auto;padding:18px 18px 40px;display:none}
+.sheet.on{display:block}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;position:relative}
+.topbar button{font-size:24px;padding:4px 8px}
+.menu{position:absolute;right:0;top:40px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.08);display:none;overflow:hidden;z-index:5}
+.menu.on{display:block}
+.menu button{display:block;width:100%;padding:12px 22px;text-align:left;font-size:14px}
+.menu button+button{border-top:1px solid var(--line)}
+.diary{background:#fff;border:1.5px solid var(--line);border-radius:18px;overflow:hidden}
+.d-date{display:flex;align-items:center;border-bottom:1.5px solid var(--line);height:56px}
+.d-date .t{flex:1;text-align:right;padding-right:16px;font-size:15px;letter-spacing:.5px}
+.d-date .t b{font-weight:700;margin:0 2px}
+.d-date .m{width:70px;height:100%;border-left:1.5px solid var(--line);display:grid;place-items:center}
+.d-date .m .face{width:34px}
+.d-pic .ph{width:40%}
+.d-pic{aspect-ratio:4/3;border-bottom:1.5px solid var(--line);display:grid;place-items:center;background:#fff;overflow:hidden}
+.d-pic img{width:100%;height:100%;object-fit:cover}
+
+.d-title{display:flex;align-items:center;gap:6px;padding:12px 14px;border-bottom:1.5px solid var(--line);font-size:15px}
+.d-title input{flex:1;border:none;outline:none;font:inherit;font-weight:700}
+.play{width:34px;height:34px;border-radius:50%;background:var(--yellow);color:var(--gold);display:grid;place-items:center;flex:none}
+.play svg{width:14px;fill:currentColor}
+.d-body{padding:0 14px 6px;font-size:16px;line-height:40px;background-image:linear-gradient(transparent 39px,var(--line) 39px);background-size:100% 40px;min-height:200px;white-space:pre-wrap;outline:none}
+.d-cards{margin-top:18px}
+.d-cards p{font-size:13px;color:var(--sub);margin-bottom:8px}
+
+/* 경험 */
+.chips{display:flex;gap:8px;overflow-x:auto;margin:22px -22px 18px;padding:0 22px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:38px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:#fff;color:var(--sub);font-size:14px;font-weight:600}
+.chip i{font-style:normal;font-size:11px;margin-left:4px}
+.chip.on{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+.card{background:var(--card);border-radius:18px;padding:18px;margin-bottom:12px}
+.card .tp{display:inline-block;font-size:11px;font-weight:700;color:var(--gold);background:var(--yellow);border-radius:10px;padding:3px 9px;margin-bottom:8px}
+.card h3{font-size:18px;margin-bottom:10px}
+.card dl{display:grid;grid-template-columns:52px 1fr;gap:6px 8px;font-size:14px;line-height:1.45}
+.card dt{color:var(--sub)}
+.card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:13px}
+.card .foot a{color:var(--gold);font-weight:700;cursor:pointer}
+.card .foot button{color:var(--sub);margin-left:10px}
+.empty{text-align:center;color:var(--sub);padding:60px 0;font-size:14px;line-height:1.6}
+
+/* MY */
+.row{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:14px;padding:16px;margin-bottom:10px;font-size:15px}
+.row input{border:none;text-align:right;font:inherit;outline:none;width:140px}
+.stat{display:flex;gap:10px;margin-bottom:22px}
+.stat div{flex:1;background:var(--card);border-radius:16px;padding:16px;text-align:center}
+.stat b{display:block;font-size:24px;margin-bottom:2px}
+
+/* 모달 */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:40;display:none;align-items:flex-end}
+.dim.on{display:flex}
+.modal{width:100%;background:var(--bg);border-radius:26px 26px 0 0;padding:26px 22px 30px}
+.modal h2{font-size:19px;margin-bottom:6px}
+.moods{display:flex;justify-content:space-between;margin:22px 0}
+.mood{width:72px;padding:10px 0;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:6px;border:2px solid transparent}
+.mood .face{width:46px}
+.mood small{font-size:11px;color:var(--sub)}
+.mood.on{background:var(--yellow-soft);border-color:var(--yellow)}
+.datepick{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--sub);margin-bottom:18px}
+.datepick input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff}
+.btns{display:flex;gap:10px}
+.btns button{flex:1;height:52px;border-radius:16px;font-weight:700;font-size:16px}
+.b-ghost{background:#fff;border:1px solid var(--line)!important;color:var(--sub)}
+.b-main{background:var(--yellow);color:var(--ink)}
+.b-main:disabled{opacity:.4}
+.toast{position:absolute;left:50%;top:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;z-index:60;opacity:0;transition:.3s;pointer-events:none}
+.toast.on{opacity:1}
+.loading{position:absolute;inset:0;background:rgba(255,249,236,.92);z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:600}
+.loading.on{display:flex}
+.spin{width:40px;height:40px;border:4px solid var(--yellow-soft);border-top-color:var(--yellow);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- 녹음 -->
+  <section class="screen on" id="rec">
+    <div class="center">
+      <p class="small" id="recDate"></p>
+      <button class="bigmic" id="bigMic" aria-label="녹음">
+        <svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+      </button>
+      <p class="recstate" id="recState">오늘 하루, 편하게 말해주세요.<br>버튼을 누르면 녹음이 시작돼요.</p>
+    </div>
+    <div class="thumb" id="thumb" hidden><img id="thumbImg" alt=""><button id="thumbDel">삭제</button></div>
+    <div class="inputrow">
+      <label class="ibtn" aria-label="사진 첨부">+<input type="file" accept="image/*" id="photoIn" hidden></label>
+      <textarea id="txt" rows="1" placeholder="글로 써도 괜찮아요"></textarea>
+      <button class="ibtn" id="smallMic" aria-label="녹음"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
+      <button class="ibtn send" id="sendBtn" aria-label="전송"><svg viewBox="0 0 24 24"><path d="M4 12l1.4 1.4L11 7.8V20h2V7.8l5.6 5.6L20 12l-8-8z"/></svg></button>
+    </div>
+  </section>
+
+  <!-- 다이어리 -->
+  <section class="screen" id="cal">
+    <h1><span class="uname"></span>님의 나날</h1>
+    <div class="calhead"><b id="calTitle"></b><div><button id="prevM">‹</button><button id="nextM">›</button></div></div>
+    <div class="week"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
+    <div class="days" id="days"></div>
+  </section>
+
+  <!-- 경험 -->
+  <section class="screen" id="exp">
+    <p class="hero"><span class="uname"></span>님,<br><span class="hl">경험</span>이 쌓이고 있어요.</p>
+    <p class="small">오늘의 작은 경험이 내일의 커리어가 돼요.</p>
+    <div class="chips" id="chips"></div>
+    <div id="cardList"></div>
+  </section>
+
+  <!-- MY -->
+  <section class="screen" id="my">
+    <h1>MY</h1>
+    <div class="stat">
+      <div><b id="stDiary">0</b><span class="small">쓴 일기</span></div>
+      <div><b id="stCard">0</b><span class="small">경험 카드</span></div>
+    </div>
+    <div class="row">이름<input id="nameIn" maxlength="10"></div>
+    <div class="row">알림 시간<span class="small">앱 버전에서 제공</span></div>
+    <button class="row" style="width:100%" id="resetSample">예시 데이터로 되돌리기<span>›</span></button>
+    <button class="row" style="width:100%;color:#d55" id="wipe">모든 데이터 지우기<span>›</span></button>
+    <p class="small" style="margin-top:16px;line-height:1.6">기록은 이 기기(브라우저)에만 저장돼요. 음성은 글로 바꾸고 정리하기 위해서만 AI 서비스로 보내져요.</p>
+  </section>
+
+  <!-- 그림일기 보기 -->
+  <div class="sheet" id="sheet">
+    <div class="topbar">
+      <button id="closeSheet">‹</button>
+      <button id="moreBtn">···</button>
+      <div class="menu" id="menu">
+        <button id="mEdit">수정</button>
+        <button id="mRaw">원문 글 보기</button>
+        <button id="mDel" style="color:#d55">삭제</button>
+      </div>
+    </div>
+    <div class="diary">
+      <div class="d-date"><div class="t" id="dDate"></div><div class="m" id="dMood"></div></div>
+      <div class="d-pic" id="dPic"></div>
+      <div class="d-title">제목 : <input id="dTitle"><button class="play" id="playBtn" aria-label="내 목소리 다시 듣기"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button></div>
+      <div class="d-body" id="dBody"></div>
+    </div>
+    <div class="d-cards" id="dCards"></div>
+  </div>
+
+  <!-- 기분 선택 -->
+  <div class="dim" id="moodDim">
+    <div class="modal">
+      <h2>오늘 기분은 어땠나요?</h2>
+      <p class="small">고른 기분이 달력에 남아요.</p>
+      <div class="moods" id="moods"></div>
+      <div class="datepick">일기 날짜<input type="date" id="dateIn"></div>
+      <div class="btns"><button class="b-ghost" id="backEdit">다시 고치기</button><button class="b-main" id="confirm" disabled>전송</button></div>
+    </div>
+  </div>
+
+  <div class="loading" id="loading"><div class="spin"></div>그림일기를 그리고 있어요…</div>
+  <div class="toast" id="toast"></div>
+
+  <nav class="tabbar">
+    <button class="tab on" data-t="rec"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg><span>녹음</span></button>
+    <button class="tab" data-t="cal"><svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14z"/></svg><span>일기</span></button>
+    <button class="tab" data-t="exp"><svg viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8z"/></svg><span>경험</span></button>
+    <button class="tab" data-t="my"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5z"/></svg><span>MY</span></button>
+  </nav>
+</div>
+
+<script>
+/* ===== 설정 ===== */
+const MOODS=[{k:'happy',c:'#22C055',l:'좋음'},{k:'calm',c:'#F7C82E',l:'그저 그럼'},{k:'tired',c:'#F58220',l:'지침'},{k:'angry',c:'#DD4F2A',l:'화남'}];
+let _sv=0;
+// 첨부해주신 표정 이미지를 SVG로 옮김 (어디서나 선명하게)
+function face(k){const m=moodOf(k),id='f'+(_sv++);let eyes='';
+  const lid=(cx,poly)=>`<clipPath id="${id}${cx}"><polygon points="${poly}"/></clipPath><g clip-path="url(#${id}${cx})"><circle cx="${cx}" cy="50" r="14" fill="#fff"/><circle cx="${cx}" cy="51" r="9" fill="#2B2B2B"/></g>`;
+  if(k==='happy')eyes=[35,65].map(x=>`<circle cx="${x}" cy="50" r="14" fill="#fff"/><circle cx="${x}" cy="50" r="8.5" fill="#2B2B2B"/>`).join('');
+  else if(k==='angry')eyes=lid(35,'15,40 50,58 50,70 15,70')+lid(65,'85,40 50,58 50,70 85,70');
+  else if(k==='tired')eyes=lid(35,'15,53 50,51 50,70 15,70')+lid(65,'50,51 85,53 85,70 50,70');
+  else eyes=lid(35,'15,47 50,47 50,70 15,70')+lid(65,'50,47 85,47 85,70 50,70');
+  return `<svg viewBox="0 0 100 100" class="face"><circle cx="50" cy="50" r="50" fill="${m.c}"/>${eyes}</svg>`}
+const TYPES=['협업','문제 해결','리더십','배움','성과'];
+const KEY='nanal-v2';
+const $=s=>document.querySelector(s);
+
+/* ===== 저장소 (기기에만) ===== */
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function sample(){
+  const t=new Date(),d=n=>{const x=new Date(t);x.setDate(t.getDate()-n);return ymd(x)};
+  return {name:'가나다',diaries:[
+    {id:'s1',date:d(1),mood:'happy',title:'아이디어가 셋으로 갈린 날',raw:'어 오늘 공모전 회의를 했는데 음 아이디어가 셋으로 갈렸다. 그니까 다들 자기 것이 좋다고 해서 내가 기준표를 만들어서 점수로 비교해보자고 했다. 생각보다 금방 정해졌다.',text:'오늘 공모전 회의를 했는데 아이디어가 셋으로 갈렸다. 다들 자기 것이 좋다고 해서 내가 기준표를 만들어서 점수로 비교해보자고 했다. 생각보다 금방 정해졌다.',photo:null,audio:null},
+    {id:'s2',date:d(3),mood:'tired',title:'마감 전날',raw:'과제 마감이라 하루 종일 도서관에 있었다. 너무 피곤하다.',text:'과제 마감이라 하루 종일 도서관에 있었다. 너무 피곤하다.',photo:null,audio:null},
+    {id:'s3',date:d(5),mood:'calm',title:'릴스 처음 만들어 본 날',raw:'동아리 홍보 릴스를 처음 만들어봤다. 편집 앱 쓰는 법을 유튜브로 배웠고 조회수가 800이 나왔다.',text:'동아리 홍보 릴스를 처음 만들어봤다. 편집 앱 쓰는 법을 유튜브로 배웠고 조회수가 800이 나왔다.',photo:null,audio:null}],
+  cards:[
+    {id:'c1',diaryId:'s1',title:'팀 회의 의견 조율',situation:'공모전 아이디어가 셋으로 갈림',action:'기준표를 만들어 점수로 비교 제안',learned:'기준을 먼저 정하면 결정이 빨라짐',type:'협업'},
+    {id:'c2',diaryId:'s3',title:'동아리 홍보 릴스 제작',situation:'동아리 홍보 콘텐츠가 필요함',action:'편집 앱을 독학해 릴스를 직접 제작',learned:'처음 하는 일도 짧게 배워 바로 해보면 됨',type:'배움'},
+    {id:'c3',diaryId:'s3',title:'릴스 조회수 800',situation:'첫 홍보 릴스 업로드',action:'동아리 활동 장면을 짧게 편집',learned:'짧고 생생한 장면이 반응이 좋음',type:'성과'}]};
+}
+let db; try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!db)db=sample();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('저장 공간이 부족해요')}};
+const audioMem={}; // 녹음 Blob (새로고침 시 사라짐 — 추후 IndexedDB로 교체)
+
+/* ===== 공통 ===== */
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)}
+function go(t){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===t));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  ({cal:renderCal,exp:renderExp,my:renderMy})[t]?.();
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(b.dataset.t));
+function names(){document.querySelectorAll('.uname').forEach(e=>e.textContent=db.name||'나')}
+const moodOf=k=>MOODS.find(m=>m.k===k)||MOODS[1];
+// 새벽 4시 전이면 전날
+function defaultDate(){const d=new Date();if(d.getHours()<4)d.setDate(d.getDate()-1);return ymd(d)}
+
+/* ===== 녹음 (Web Speech API) ===== */
+let draft={photo:null,audio:null,date:null}, rec=null, recording=false, mediaRec=null, chunks=[];
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function setRecUI(on){
+  recording=on;$('#bigMic').classList.toggle('live',on);
+  $('#recState').innerHTML=on?'듣고 있어요…<br>다 말했으면 버튼을 한 번 더 눌러주세요.':'오늘 하루, 편하게 말해주세요.<br>버튼을 누르면 녹음이 시작돼요.';
+}
+async function toggleRec(){
+  if(recording){rec?.stop();mediaRec?.state==='recording'&&mediaRec.stop();setRecUI(false);return}
+  if(!SR){toast('이 브라우저는 음성 인식을 지원하지 않아요. 크롬을 써주세요.');return}
+  // 원본 녹음 파일 보관용
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    chunks=[];mediaRec=new MediaRecorder(stream);
+    mediaRec.ondataavailable=e=>chunks.push(e.data);
+    mediaRec.onstop=()=>{draft.audio=new Blob(chunks,{type:mediaRec.mimeType});stream.getTracks().forEach(t=>t.stop())};
+    mediaRec.start();
+  }catch(e){toast('마이크 권한이 필요해요');return}
+  const base=$('#txt').value?$('#txt').value+' ':'';
+  rec=new SR();rec.lang='ko-KR';rec.continuous=true;rec.interimResults=true;
+  rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;$('#txt').value=base+s;autoGrow()};
+  rec.onend=()=>{if(recording){try{rec.start()}catch(e){}}}; // 침묵으로 끊기면 이어서
+  rec.onerror=e=>{if(e.error==='not-allowed'){toast('마이크 권한이 필요해요');setRecUI(false)}};
+  rec.start();setRecUI(true);
+}
+$('#bigMic').onclick=toggleRec;$('#smallMic').onclick=toggleRec;
+function autoGrow(){const t=$('#txt');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,120)+'px'}
+$('#txt').oninput=autoGrow;
+
+// 사진 첨부 (용량 줄여서 저장)
+$('#photoIn').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const img=new Image();img.onload=()=>{
+    const c=document.createElement('canvas'),s=Math.min(1,900/img.width);
+    c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    draft.photo=c.toDataURL('image/jpeg',.75);$('#thumbImg').src=draft.photo;$('#thumb').hidden=false;
+  };img.src=URL.createObjectURL(f);e.target.value='';
+};
+$('#thumbDel').onclick=()=>{draft.photo=null;$('#thumb').hidden=true};
+
+/* ===== 기분 선택 ===== */
+let pickedMood=null;
+$('#moods').innerHTML=MOODS.map(m=>`<button class="mood" data-k="${m.k}">${face(m.k)}<small>${m.l}</small></button>`).join('');
+$('#moods').onclick=e=>{const b=e.target.closest('.mood');if(!b)return;pickedMood=b.dataset.k;
+  document.querySelectorAll('.mood').forEach(x=>x.classList.toggle('on',x===b));$('#confirm').disabled=false};
+$('#sendBtn').onclick=()=>{
+  if(recording)toggleRec();
+  if(!$('#txt').value.trim()){toast('오늘 하루를 말하거나 써주세요');return}
+  pickedMood=null;document.querySelectorAll('.mood').forEach(x=>x.classList.remove('on'));$('#confirm').disabled=true;
+  const today=ymd(new Date());$('#dateIn').max=today;$('#dateIn').value=draft.date||defaultDate();
+  $('#moodDim').classList.add('on');
+};
+$('#backEdit').onclick=()=>$('#moodDim').classList.remove('on'); // 쓴 내용 그대로 유지
+$('#moodDim').onclick=e=>{if(e.target.id==='moodDim')$('#moodDim').classList.remove('on')};
+
+$('#confirm').onclick=async()=>{
+  const raw=$('#txt').value.trim(),date=$('#dateIn').value||defaultDate();
+  if(date>ymd(new Date())){toast('미래 날짜에는 쓸 수 없어요');return}
+  $('#moodDim').classList.remove('on');$('#loading').classList.add('on');
+  const ai=await processDiary(raw);
+  const id='d'+Date.now();
+  db.diaries=db.diaries.filter(d=>d.date!==date||!confirmReplace(d)); // 같은 날짜는 하나만
+  db.diaries.push({id,date,mood:pickedMood,title:ai.title,raw,text:ai.text,photo:draft.photo,audio:draft.audio?id:null});
+  if(draft.audio)audioMem[id]=draft.audio;
+  ai.cards.forEach((c,i)=>db.cards.push({id:id+'c'+i,diaryId:id,...c}));
+  save();$('#loading').classList.remove('on');
+  $('#txt').value='';autoGrow();draft={photo:null,audio:null,date:null};$('#thumb').hidden=true;
+  toast(ai.cards.length?`그림일기 저장! 경험 카드 ${ai.cards.length}장이 생겼어요`:'그림일기가 저장됐어요');
+  go('cal');openDiary(id);
+};
+function confirmReplace(old){db.cards=db.cards.filter(c=>c.diaryId!==old.id);return true}
+
+/* ===== AI 처리 — 서버 함수(/api/process)가 OpenAI를 호출 ===== */
+// 반환 형식: { text: 말버릇만 지운 원문, title: 제목 초안, cards: [{title,situation,action,learned,type}] }
+async function processDiary(raw){
+  try{
+    const r=await fetch('/api/process',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({raw})});
+    if(!r.ok)throw new Error();
+    const d=await r.json();
+    return {text:d.text||raw,title:d.title||raw.slice(0,15),cards:Array.isArray(d.cards)?d.cards:[]};
+  }catch(e){
+    toast('AI 정리에 실패해서 원문 그대로 저장했어요');
+    return {text:raw,title:raw.slice(0,15),cards:[]}; // 실패해도 일기는 저장
+  }
+}
+
+/* ===== 달력 ===== */
+let view=new Date();view.setDate(1);
+$('#prevM').onclick=()=>{view.setMonth(view.getMonth()-1);renderCal()};
+$('#nextM').onclick=()=>{view.setMonth(view.getMonth()+1);renderCal()};
+function renderCal(){
+  names();const y=view.getFullYear(),m=view.getMonth(),today=ymd(new Date());
+  $('#calTitle').textContent=`${y}년 ${m+1}월`;
+  const start=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate();let h='';
+  for(let i=0;i<start;i++)h+='<div></div>';
+  for(let d=1;d<=last;d++){
+    const key=ymd(new Date(y,m,d)),di=db.diaries.find(x=>x.date===key);
+    const cls=['day',key===today?'today':'',key>today?'future':''].join(' ');
+    h+=di?`<button class="${cls} has" data-d="${key}"><span class="num">${d}</span><span class="emo">${face(di.mood)}</span></button>`
+         :`<button class="${cls}" data-d="${key}"><span class="num">${d}</span></button>`;
+  }
+  $('#days').innerHTML=h;
+}
+$('#days').onclick=e=>{const b=e.target.closest('.day');if(!b)return;const di=db.diaries.find(x=>x.date===b.dataset.d);
+  if(di)openDiary(di.id);else{draft.date=b.dataset.d;go('rec');toast(`${b.dataset.d.slice(5).replace('-','월 ')}일 일기를 써볼까요?`)}};
+
+/* ===== 그림일기 ===== */
+let cur=null;const DAYS='일월화수목금토';
+function openDiary(id){
+  cur=db.diaries.find(d=>d.id===id);if(!cur)return;
+  const dt=new Date(cur.date+'T00:00');
+  $('#dDate').innerHTML=`<b>${dt.getFullYear()}</b>년 <b>${dt.getMonth()+1}</b>월 <b>${dt.getDate()}</b>일 <b>${DAYS[dt.getDay()]}</b>요일`;
+  $('#dMood').innerHTML=face(cur.mood);
+  $('#dPic').innerHTML=cur.photo?`<img src="${cur.photo}" alt="">`:`<span class="ph">${face(cur.mood)}</span>`; // 기분별 기본 이미지 자리
+  $('#dTitle').value=cur.title;$('#dBody').textContent=cur.text;$('#dBody').contentEditable=false;
+  const cs=db.cards.filter(c=>c.diaryId===id);
+  $('#dCards').innerHTML=cs.length?'<p>이 일기에서 나온 경험 카드</p>'+cs.map(cardHTML).join(''):'';
+  $('#menu').classList.remove('on');$('#sheet').classList.add('on');$('#sheet').scrollTop=0;
+}
+$('#closeSheet').onclick=()=>{$('#sheet').classList.remove('on');renderCal()};
+$('#dTitle').onchange=e=>{cur.title=e.target.value;save()};
+$('#moreBtn').onclick=()=>$('#menu').classList.toggle('on');
+$('#mEdit').onclick=()=>{$('#menu').classList.remove('on');const b=$('#dBody');b.contentEditable=true;b.focus();
+  b.onblur=()=>{cur.text=b.innerText;save();b.contentEditable=false;toast('수정했어요')}};
+$('#mRaw').onclick=()=>{$('#menu').classList.remove('on');alertBox('원문 글',cur.raw)};
+$('#mDel').onclick=()=>{if(!confirm('이 일기를 지울까요? 경험 카드도 함께 지워져요.'))return;
+  db.diaries=db.diaries.filter(d=>d!==cur);db.cards=db.cards.filter(c=>c.diaryId!==cur.id);save();$('#sheet').classList.remove('on');renderCal();toast('삭제했어요')};
+$('#playBtn').onclick=()=>{const b=audioMem[cur.audio];if(!b){toast('저장된 녹음이 없어요');return}new Audio(URL.createObjectURL(b)).play()};
+function alertBox(t,m){$('#dCards').insertAdjacentHTML('afterbegin',`<div class="card" id="rawBox"><span class="tp">${t}</span><p style="line-height:1.6;font-size:14px">${esc(m)}</p></div>`);setTimeout(()=>$('#rawBox')?.scrollIntoView({behavior:'smooth'}),50)}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ===== 경험 ===== */
+let curType='전체';
+function cardHTML(c){const d=db.diaries.find(x=>x.id===c.diaryId);
+  return `<div class="card" data-id="${c.id}"><span class="tp">${esc(c.type)}</span><h3>${esc(c.title)}</h3>
+  <dl><dt>상황</dt><dd>${esc(c.situation)}</dd><dt>한 일</dt><dd>${esc(c.action)}</dd><dt>배운 점</dt><dd>${esc(c.learned)}</dd></dl>
+  <div class="foot">${d?`<a data-go="${d.id}">${d.date.replace(/-/g,'.')} 일기 보기 ›</a>`:'<span></span>'}<span><button data-edit>수정</button><button data-del>삭제</button></span></div></div>`}
+function renderExp(){
+  names();const cnt=t=>db.cards.filter(c=>t==='전체'||c.type===t).length;
+  $('#chips').innerHTML=['전체',...TYPES].map(t=>`<button class="chip ${t===curType?'on':''}" data-t="${t}">${t==='전체'?'전체보기':t}<i>${cnt(t)}</i></button>`).join('');
+  const list=db.cards.filter(c=>curType==='전체'||c.type===curType).reverse();
+  $('#cardList').innerHTML=list.length?list.map(cardHTML).join(''):'<p class="empty">아직 이 유형의 경험이 없어요.<br>오늘 한 일을 말해보세요.</p>';
+}
+$('#chips').onclick=e=>{const b=e.target.closest('.chip');if(b){curType=b.dataset.t;renderExp()}};
+document.addEventListener('click',e=>{
+  const card=e.target.closest('.card[data-id]');if(!card)return;const c=db.cards.find(x=>x.id===card.dataset.id);
+  if(e.target.dataset.go){openDiary(e.target.dataset.go)}
+  else if(e.target.hasAttribute('data-del')){if(confirm('이 경험 카드를 지울까요?')){db.cards=db.cards.filter(x=>x!==c);save();renderExp();cur&&$('#sheet').classList.contains('on')&&openDiary(cur.id)}}
+  else if(e.target.hasAttribute('data-edit')){
+    const f=[['title','제목'],['situation','상황'],['action','한 일'],['learned','배운 점']];
+    for(const [k,l] of f){const v=prompt(l,c[k]);if(v===null)return;c[k]=v}
+    const t=prompt('유형 ('+TYPES.join(', ')+')',c.type);if(t&&TYPES.includes(t))c.type=t;
+    save();renderExp();cur&&$('#sheet').classList.contains('on')&&openDiary(cur.id);
+  }
+});
+
+/* ===== MY ===== */
+function renderMy(){$('#nameIn').value=db.name;$('#stDiary').textContent=db.diaries.length;$('#stCard').textContent=db.cards.length}
+$('#nameIn').onchange=e=>{db.name=e.target.value.trim()||'나';save();names()};
+$('#resetSample').onclick=()=>{if(confirm('예시 데이터로 되돌릴까요? 지금 기록은 사라져요.')){db=sample();save();renderMy();toast('되돌렸어요')}};
+$('#wipe').onclick=()=>{if(confirm('모든 기록을 지울까요? 되돌릴 수 없어요.')){db={name:db.name,diaries:[],cards:[]};save();renderMy();toast('모두 지웠어요')}};
+
+/* ===== 시작 ===== */
+(function(){const d=new Date();$('#recDate').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${DAYS[d.getDay()]}요일`;names()})();
+</script>
+</body>
+</html>
