@@ -260,11 +260,13 @@ function sample(){
     {id:'s2',date:d(3),mood:'tired',title:'마감 전날',raw:'과제 마감이라 하루 종일 도서관에 있었다. 너무 피곤하다.',text:'과제 마감이라 하루 종일 도서관에 있었다. 너무 피곤하다.',photo:null,audio:null},
     {id:'s3',date:d(5),mood:'calm',title:'릴스 처음 만들어 본 날',raw:'동아리 홍보 릴스를 처음 만들어봤다. 편집 앱 쓰는 법을 유튜브로 배웠고 조회수가 800이 나왔다.',text:'동아리 홍보 릴스를 처음 만들어봤다. 편집 앱 쓰는 법을 유튜브로 배웠고 조회수가 800이 나왔다.',photo:null,audio:null}],
   cards:[
-    {id:'c1',diaryId:'s1',title:'팀 회의 의견 조율',situation:'공모전 아이디어가 셋으로 갈림',action:'기준표를 만들어 점수로 비교 제안',learned:'기준을 먼저 정하면 결정이 빨라짐',type:'협업'},
-    {id:'c2',diaryId:'s3',title:'동아리 홍보 릴스 제작',situation:'동아리 홍보 콘텐츠가 필요함',action:'편집 앱을 독학해 릴스를 직접 제작',learned:'처음 하는 일도 짧게 배워 바로 해보면 됨',type:'배움'},
-    {id:'c3',diaryId:'s3',title:'릴스 조회수 800',situation:'첫 홍보 릴스 업로드',action:'동아리 활동 장면을 짧게 편집',learned:'짧고 생생한 장면이 반응이 좋음',type:'성과'}]};
+    {id:'c1',diaryId:'s1',title:'팀 회의 의견 조율',situation:'공모전 아이디어가 셋으로 갈림',task:'하나의 아이디어로 정해야 함',action:'기준표를 만들어 점수로 비교 제안',result:'생각보다 금방 결정됨',type:'협업'},
+    {id:'c2',diaryId:'s3',title:'동아리 홍보 릴스 제작',situation:'동아리 홍보 콘텐츠가 필요함',task:'홍보 릴스를 직접 만들어야 함',action:'편집 앱을 유튜브로 독학해 제작',result:'첫 홍보 릴스를 완성함',type:'배움'},
+    {id:'c3',diaryId:'s3',title:'릴스 조회수 800',situation:'첫 홍보 릴스 업로드',task:'동아리를 많이 알려야 함',action:'동아리 활동 장면을 짧게 편집',result:'조회수 800을 기록함',type:'성과'}]};
 }
 let db; try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!db)db=sample();
+// 예전 카드(상황/한 일/배운 점) → STAR 형식으로 옮김
+db.cards.forEach(c=>{if(c.task===undefined)c.task='';if(c.result===undefined){c.result=c.learned||'';delete c.learned}});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('저장 공간이 부족해요')}};
 const audioMem={}; // 녹음 Blob (새로고침 시 사라짐 — 추후 IndexedDB로 교체)
 
@@ -354,7 +356,7 @@ $('#confirm').onclick=async()=>{
 function confirmReplace(old){db.cards=db.cards.filter(c=>c.diaryId!==old.id);return true}
 
 /* ===== AI 처리 — 서버 함수(/api/process)가 OpenAI를 호출 ===== */
-// 반환 형식: { text: 말버릇만 지운 원문, title: 제목 초안, cards: [{title,situation,action,learned,type}] }
+// 반환 형식: { text: 말버릇만 지운 원문, title: 제목 초안, cards: [{title,situation,task,action,result,type}] }
 async function processDiary(raw){
   try{
     const r=await fetch('/api/process',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({raw})});
@@ -415,9 +417,10 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 
 /* ===== 경험 ===== */
 let curType='전체';
+const STAR=[['situation','상황'],['task','과제'],['action','행동'],['result','결과']];
 function cardHTML(c){const d=db.diaries.find(x=>x.id===c.diaryId);
   return `<div class="card" data-id="${c.id}"><span class="tp">${esc(c.type)}</span><h3>${esc(c.title)}</h3>
-  <dl><dt>상황</dt><dd>${esc(c.situation)}</dd><dt>한 일</dt><dd>${esc(c.action)}</dd><dt>배운 점</dt><dd>${esc(c.learned)}</dd></dl>
+  <dl>${STAR.map(([k,l])=>`<dt>${l}</dt><dd>${esc(c[k])||'—'}</dd>`).join('')}</dl>
   <div class="foot">${d?`<a data-go="${d.id}">${d.date.replace(/-/g,'.')} 일기 보기 ›</a>`:'<span></span>'}<span><button data-edit>수정</button><button data-del>삭제</button></span></div></div>`}
 function renderExp(){
   names();const cnt=t=>db.cards.filter(c=>t==='전체'||c.type===t).length;
@@ -431,7 +434,7 @@ document.addEventListener('click',e=>{
   if(e.target.dataset.go){openDiary(e.target.dataset.go)}
   else if(e.target.hasAttribute('data-del')){if(confirm('이 경험 카드를 지울까요?')){db.cards=db.cards.filter(x=>x!==c);save();renderExp();cur&&$('#sheet').classList.contains('on')&&openDiary(cur.id)}}
   else if(e.target.hasAttribute('data-edit')){
-    const f=[['title','제목'],['situation','상황'],['action','한 일'],['learned','배운 점']];
+    const f=[['title','제목'],...STAR];
     for(const [k,l] of f){const v=prompt(l,c[k]);if(v===null)return;c[k]=v}
     const t=prompt('유형 ('+TYPES.join(', ')+')',c.type);if(t&&TYPES.includes(t))c.type=t;
     save();renderExp();cur&&$('#sheet').classList.contains('on')&&openDiary(cur.id);

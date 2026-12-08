@@ -14,8 +14,13 @@ const SYSTEM = `너는 음성 일기를 정리하는 도우미다. 세 가지를
    - 그런 내용이 없으면 빈 배열 []. 억지로 만들지 마라.
    - 한 일기에 서로 다른 경험이 있으면 최대 3개까지.
    - title(카드 제목)은 15자 이내.
-   - situation(상황), action(한 일), learned(배운 점)은 각각 한 문장, 25자 안팎, "~함" 같은 명사형으로 끝낸다.
-   - 원문에 없는 사실을 지어내지 마라. 배운 점이 원문에 직접 없으면 행동에서 자연스럽게 알 수 있는 수준으로만 쓴다.
+   - STAR 형식으로 쓴다. 각각 한 문장, 25자 안팎, "~함" 같은 명사형으로 끝낸다.
+     situation(상황): 어떤 상황이었는지
+     task(과제): 그 상황에서 해결하거나 해내야 했던 일
+     action(행동): 내가 직접 한 행동
+     result(결과): 행동으로 생긴 결과나 변화
+   - 원문에 없는 사실을 지어내지 마라. 과제는 상황에서 자연스럽게 알 수 있는 수준으로만 쓴다.
+   - 결과가 원문에 없으면 result는 빈 문자열 ""로 둔다.
    - type은 다음 중 하나: 협업(함께 일하고 의견을 조율), 문제 해결(문제를 찾아 해결), 리더십(이끌고 책임짐), 배움(새로 익힘), 성과(수치나 결과가 남음).`;
 
 const schema = {
@@ -30,12 +35,13 @@ const schema = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['title', 'situation', 'action', 'learned', 'type'],
+        required: ['title', 'situation', 'task', 'action', 'result', 'type'],
         properties: {
           title: { type: 'string' },
           situation: { type: 'string' },
+          task: { type: 'string' },
           action: { type: 'string' },
-          learned: { type: 'string' },
+          result: { type: 'string' },
           type: { type: 'string', enum: TYPES }
         }
       }
