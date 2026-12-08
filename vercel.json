@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/process.js": {
+      "includeFiles": "experience-prompt-v4.md"
+    }
+  }
+}
