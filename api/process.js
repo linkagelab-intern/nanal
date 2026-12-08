@@ -14,6 +14,7 @@ const SYSTEM = `너는 음성 일기를 정리하는 도우미다. 세 가지를
    - 그런 내용이 없으면 빈 배열 []. 억지로 만들지 마라.
    - 한 일기에 서로 다른 경험이 있으면 최대 3개까지.
    - title(카드 제목)은 15자 이내.
+   - summary: 이 경험을 1~2문장, 60자 안팎의 자연스러운 줄글로 요약한다. "~했다" 체로 쓴다.
    - STAR 형식으로 쓴다. 각각 한 문장, 25자 안팎, "~함" 같은 명사형으로 끝낸다.
      situation(상황): 어떤 상황이었는지
      task(과제): 그 상황에서 해결하거나 해내야 했던 일
@@ -35,9 +36,10 @@ const schema = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['title', 'situation', 'task', 'action', 'result', 'type'],
+        required: ['title', 'summary', 'situation', 'task', 'action', 'result', 'type'],
         properties: {
           title: { type: 'string' },
+          summary: { type: 'string' },
           situation: { type: 'string' },
           task: { type: 'string' },
           action: { type: 'string' },

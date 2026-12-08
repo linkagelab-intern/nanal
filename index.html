@@ -24,6 +24,8 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 .hl{background:linear-gradient(transparent 72%,var(--yellow) 72%)}
 .small{font-size:12px;color:var(--sub)}
 
+@media (min-width:768px){#app{max-width:540px}}
+
 /* 탭바 */
 .tabbar{position:absolute;left:16px;right:16px;bottom:18px;height:68px;background:var(--yellow-soft);border-radius:40px;display:flex;align-items:center;justify-content:space-around;padding:0 8px;box-shadow:0 4px 18px rgba(184,144,42,.12);z-index:20}
 .tab{display:flex;align-items:center;gap:8px;height:52px;padding:0 16px;border-radius:30px;color:var(--mute);transition:.2s}
@@ -52,13 +54,17 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 .calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
 .calhead b{font-size:20px}
 .calhead button{color:#bbb;font-size:22px;padding:0 8px}
+/* 달력이 탭바 위 남은 높이를 꽉 채우도록 */
+#cal.on{display:flex;flex-direction:column;padding-left:14px;padding-right:14px;padding-bottom:104px}
+#cal h1,#cal .calhead{padding:0 8px}
 .week,.days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.days{flex:1;min-height:0;grid-auto-rows:minmax(64px,1fr)}
 .week{font-size:12px;color:var(--sub);margin-bottom:8px}
 .days{gap:6px}
-.day{aspect-ratio:512/668;display:flex;flex-direction:column;align-items:stretch;padding:5px 0 0 6px;font-size:13px;font-weight:700;color:#555;border-radius:10px;text-align:left;background:transparent}
+.day{display:flex;min-height:0;flex-direction:column;align-items:stretch;padding:5px 0 0 6px;font-size:13px;font-weight:700;color:#555;border-radius:10px;text-align:left;background:transparent}
 .day .num{line-height:1}
-.day .emo{flex:1;display:grid;place-items:center;padding:0 6px 4px 0}
-.day .emo .face{width:78%}
+.day .emo{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 6px 6px 0}
+.day .emo .face{width:min(88%,68px);max-height:100%}
 .day.has{background:transparent}
 .day.has .num{color:#000;font-weight:800}
 .day.today .num{color:var(--gold)}
@@ -95,8 +101,28 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 .d-cards p{font-size:13px;color:var(--sub);margin-bottom:8px}
 
 /* 경험 */
-.chips{display:flex;gap:8px;overflow-x:auto;margin:22px -22px 18px;padding:0 22px}
-.chips::-webkit-scrollbar{display:none}
+/* 경험 폴더 */
+.folders{display:grid;grid-template-columns:1fr 1fr;gap:22px 14px;margin-top:30px}
+.folder{position:relative;aspect-ratio:1.5;text-align:left;transition:transform .15s}
+.folder:active{transform:scale(.96)}
+.folder .tabf{position:absolute;left:0;top:0;width:44%;height:30%;background:#F7E7A6;border-radius:14px 14px 0 0}
+.folder .tabf::after{content:'';position:absolute;right:-14px;bottom:0;width:28px;height:70%;background:#F7E7A6;transform:skewX(38deg);border-radius:0 8px 0 0}
+.folder .back{position:absolute;left:0;right:0;top:12%;bottom:0;background:#F7E7A6;border-radius:18px}
+.folder .paper{position:absolute;bottom:38%;width:36%;height:30%;background:#fff;border-radius:6px;box-shadow:0 1px 4px rgba(184,144,42,.18)}
+.folder .p0{left:11%;transform:rotate(-7deg)}
+.folder .p1{left:34%;height:26%;transform:rotate(2deg)}
+.folder .p2{left:52%;height:28%;width:38%;transform:rotate(-2deg)}
+.folder .front{position:absolute;left:0;right:0;bottom:0;height:44%;background:var(--yellow);border-radius:4px 4px 18px 18px;display:flex;align-items:center;gap:6px;padding:0 14px;font-size:14px;font-weight:700;box-shadow:0 -2px 0 rgba(255,255,255,.35) inset}
+.folder .front i{font-style:normal;font-weight:600;color:var(--gold)}
+.folder.all .front{background:#EFCB4C}
+.folder.none .tabf,.folder.none .tabf::after,.folder.none .back{background:#F1ECDF}
+.folder.none .front{background:#E8E1D0;color:var(--sub)}
+.folder.none .front i{color:var(--sub)}
+.lhead{display:flex;align-items:center;gap:6px;margin:6px 0 4px -8px}
+.lhead button{font-size:28px;color:#bbb;padding:0 8px;line-height:1}
+.lhead h1{margin:0;font-size:24px;font-weight:800}
+.lhead h1 i{font-style:normal;color:var(--gold);font-size:18px;margin-left:4px}
+.ldesc{margin:0 0 20px 22px}
 .chip{flex:none;height:38px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:#fff;color:var(--sub);font-size:14px;font-weight:600}
 .chip i{font-style:normal;font-size:11px;margin-left:4px}
 .chip.on{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
@@ -105,6 +131,26 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 .card h3{font-size:18px;margin-bottom:10px}
 .card dl{display:grid;grid-template-columns:52px 1fr;gap:6px 8px;font-size:14px;line-height:1.45}
 .card dt{color:var(--sub)}
+.card[data-id]{cursor:pointer;transition:transform .15s}
+.card[data-id]:active{transform:scale(.98)}
+.card .sum{font-size:14px;line-height:1.6;color:#3a3a3a;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .foot .more{color:var(--gold);font-weight:700}
+.card .foot .dt{color:var(--sub)}
+/* 경험 카드 팝업 */
+.cpop{max-height:88%;overflow-y:auto;padding-top:14px}
+.cpop .grab{width:40px;height:5px;border-radius:3px;background:var(--mute);margin:0 auto 18px}
+.cpop .tp{display:inline-block;font-size:11px;font-weight:700;color:var(--gold);background:var(--yellow);border-radius:10px;padding:3px 9px;margin-bottom:8px}
+.cpop h2{font-size:21px;margin-bottom:8px}
+.cpop .sum{font-size:14px;line-height:1.6;color:var(--sub);margin-bottom:18px}
+.star{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.star li{list-style:none;display:flex;gap:12px;background:#fff;border-radius:16px;padding:14px}
+.star .lt{flex:none;width:34px;height:34px;border-radius:50%;background:var(--yellow);color:var(--gold);display:grid;place-items:center;font-weight:800;font-size:15px}
+.star small{display:block;font-size:12px;color:var(--sub);margin-bottom:2px}
+.star p{font-size:15px;line-height:1.5}
+.star p.no{color:var(--mute)}
+.cpop .acts{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:16px}
+.cpop .acts a{color:var(--gold);font-weight:700;cursor:pointer}
+.cpop .acts button{color:var(--sub);margin-left:12px}
 .card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:13px}
 .card .foot a{color:var(--gold);font-weight:700;cursor:pointer}
 .card .foot button{color:var(--sub);margin-left:10px}
@@ -145,8 +191,10 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 .setlabel{font-size:13px;color:var(--sub);margin:24px 0 10px 4px}
 
 /* 모달 */
-.dim{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:40;display:none;align-items:flex-end}
-.dim.on{display:flex}
+.dim{position:absolute;inset:0;z-index:40;display:flex;align-items:flex-end;background:rgba(0,0,0,0);visibility:hidden;pointer-events:none;transition:background .3s ease,visibility 0s linear .4s}
+.dim.on{background:rgba(0,0,0,.35);visibility:visible;pointer-events:auto;transition:background .3s ease}
+.dim .modal{transform:translateY(100%);transition:transform .4s cubic-bezier(.32,.72,0,1);will-change:transform;touch-action:pan-y}
+.dim.on .modal{transform:translateY(0)}
 .modal{width:100%;background:var(--bg);border-radius:26px 26px 0 0;padding:26px 22px 30px}
 .modal h2{font-size:19px;margin-bottom:6px}
 .moods{display:flex;justify-content:space-between;margin:22px 0}
@@ -202,7 +250,13 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
   <section class="screen" id="exp">
     <p class="hero"><span class="uname"></span>님,<br><span class="hl">경험</span>이 쌓이고 있어요.</p>
     <p class="small">오늘의 작은 경험이 내일의 커리어가 돼요.</p>
-    <div class="chips" id="chips"></div>
+    <div class="folders" id="folders"></div>
+  </section>
+
+  <!-- 경험 (유형별 목록) -->
+  <section class="screen" id="expList">
+    <div class="lhead"><button id="expBack" aria-label="뒤로">‹</button><h1 id="expTitle"></h1></div>
+    <p class="small ldesc" id="expDesc"></p>
     <div id="cardList"></div>
   </section>
 
@@ -275,6 +329,9 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
     </div>
   </div>
 
+  <!-- 경험 카드 (STAR) -->
+  <div class="dim" id="cardDim"><div class="modal cpop" id="cardPop"></div></div>
+
   <div class="loading" id="loading"><div class="spin"></div>그림일기를 그리고 있어요…</div>
   <div class="toast" id="toast"></div>
 
@@ -311,9 +368,9 @@ function sample(){
     {id:'s2',date:d(3),mood:'tired',title:'마감 전날',raw:'과제 마감이라 하루 종일 도서관에 있었다. 너무 피곤하다.',text:'과제 마감이라 하루 종일 도서관에 있었다. 너무 피곤하다.',photo:null,audio:null},
     {id:'s3',date:d(5),mood:'calm',title:'릴스 처음 만들어 본 날',raw:'동아리 홍보 릴스를 처음 만들어봤다. 편집 앱 쓰는 법을 유튜브로 배웠고 조회수가 800이 나왔다.',text:'동아리 홍보 릴스를 처음 만들어봤다. 편집 앱 쓰는 법을 유튜브로 배웠고 조회수가 800이 나왔다.',photo:null,audio:null}],
   cards:[
-    {id:'c1',diaryId:'s1',title:'팀 회의 의견 조율',situation:'공모전 아이디어가 셋으로 갈림',task:'하나의 아이디어로 정해야 함',action:'기준표를 만들어 점수로 비교 제안',result:'생각보다 금방 결정됨',type:'협업'},
-    {id:'c2',diaryId:'s3',title:'동아리 홍보 릴스 제작',situation:'동아리 홍보 콘텐츠가 필요함',task:'홍보 릴스를 직접 만들어야 함',action:'편집 앱을 유튜브로 독학해 제작',result:'첫 홍보 릴스를 완성함',type:'배움'},
-    {id:'c3',diaryId:'s3',title:'릴스 조회수 800',situation:'첫 홍보 릴스 업로드',task:'동아리를 많이 알려야 함',action:'동아리 활동 장면을 짧게 편집',result:'조회수 800을 기록함',type:'성과'}]};
+    {id:'c1',diaryId:'s1',title:'팀 회의 의견 조율',summary:'공모전 회의에서 아이디어가 셋으로 갈렸을 때 기준표를 만들어 점수로 비교하자고 제안했고, 덕분에 금방 결정됐다.',situation:'공모전 아이디어가 셋으로 갈림',task:'하나의 아이디어로 정해야 함',action:'기준표를 만들어 점수로 비교 제안',result:'생각보다 금방 결정됨',type:'협업'},
+    {id:'c2',diaryId:'s3',title:'동아리 홍보 릴스 제작',summary:'동아리 홍보가 필요해서 편집 앱 쓰는 법을 유튜브로 배워 첫 홍보 릴스를 직접 만들었다.',situation:'동아리 홍보 콘텐츠가 필요함',task:'홍보 릴스를 직접 만들어야 함',action:'편집 앱을 유튜브로 독학해 제작',result:'첫 홍보 릴스를 완성함',type:'배움'},
+    {id:'c3',diaryId:'s3',title:'릴스 조회수 800',summary:'동아리 활동 장면을 짧게 편집해 올린 첫 홍보 릴스가 조회수 800을 기록했다.',situation:'첫 홍보 릴스 업로드',task:'동아리를 많이 알려야 함',action:'동아리 활동 장면을 짧게 편집',result:'조회수 800을 기록함',type:'성과'}]};
 }
 let db; try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!db)db=sample();
 if(!db.since)db.since=[...db.diaries.map(d=>d.date)].sort()[0]||ymd(new Date());
@@ -329,7 +386,7 @@ function go(t){
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   ({cal:renderCal,exp:renderExp,my:renderMy})[t]?.();
 }
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(b.dataset.t));
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{if(b.dataset.t==='exp')curType=null;go(b.dataset.t)});
 function names(){document.querySelectorAll('.uname').forEach(e=>e.textContent=db.name||'나')}
 const moodOf=k=>MOODS.find(m=>m.k===k)||MOODS[1];
 // 새벽 4시 전이면 전날
@@ -408,7 +465,7 @@ $('#confirm').onclick=async()=>{
 function confirmReplace(old){db.cards=db.cards.filter(c=>c.diaryId!==old.id);return true}
 
 /* ===== AI 처리 — 서버 함수(/api/process)가 OpenAI를 호출 ===== */
-// 반환 형식: { text: 말버릇만 지운 원문, title: 제목 초안, cards: [{title,situation,task,action,result,type}] }
+// 반환 형식: { text: 말버릇만 지운 원문, title: 제목 초안, cards: [{title,summary,situation,task,action,result,type}] }
 async function processDiary(raw){
   try{
     const r=await fetch('/api/process',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({raw})});
@@ -468,30 +525,64 @@ function alertBox(t,m){$('#dCards').insertAdjacentHTML('afterbegin',`<div class=
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ===== 경험 ===== */
-let curType='전체';
+let curType=null; // null이면 폴더 화면
+const TYPE_DESC={'협업':'함께 일하고 의견을 조율한 경험','문제 해결':'문제를 찾아 해결한 경험','리더십':'이끌고 책임진 경험','배움':'새로 익힌 경험','성과':'수치나 결과가 남은 경험','전체':'모든 경험 카드'};
 const STAR=[['situation','상황'],['task','과제'],['action','행동'],['result','결과']];
+const summaryOf=c=>c.summary||[c.situation,c.action,c.result].filter(Boolean).join(', ');
 function cardHTML(c){const d=db.diaries.find(x=>x.id===c.diaryId);
   return `<div class="card" data-id="${c.id}"><span class="tp">${esc(c.type)}</span><h3>${esc(c.title)}</h3>
-  <dl>${STAR.map(([k,l])=>`<dt>${l}</dt><dd>${esc(c[k])||'—'}</dd>`).join('')}</dl>
-  <div class="foot">${d?`<a data-go="${d.id}">${d.date.replace(/-/g,'.')} 일기 보기 ›</a>`:'<span></span>'}<span><button data-edit>수정</button><button data-del>삭제</button></span></div></div>`}
+  <p class="sum">${esc(summaryOf(c))}</p>
+  <div class="foot"><span class="dt">${d?d.date.replace(/-/g,'.'):''}</span><span class="more">STAR 보기 ›</span></div></div>`}
+function folderHTML(t,n){const k=Math.min(n,3);
+  return `<button class="folder ${t==='전체'?'all':''} ${n?'':'none'}" data-t="${t}"><span class="tabf"></span><span class="back"></span>${
+    Array.from({length:k},(_,i)=>`<span class="paper p${i}"></span>`).join('')}<span class="front">${t==='전체'?'전체보기':t}<i>${n}</i></span></button>`}
 function renderExp(){
   names();const cnt=t=>db.cards.filter(c=>t==='전체'||c.type===t).length;
-  $('#chips').innerHTML=['전체',...TYPES].map(t=>`<button class="chip ${t===curType?'on':''}" data-t="${t}">${t==='전체'?'전체보기':t}<i>${cnt(t)}</i></button>`).join('');
+  $('#folders').innerHTML=[...TYPES,'전체'].map(t=>folderHTML(t,cnt(t))).join('');
+  if(curType)renderExpList();
+}
+function renderExpList(){
   const list=db.cards.filter(c=>curType==='전체'||c.type===curType).reverse();
+  $('#expTitle').innerHTML=`${curType==='전체'?'모든':esc(curType)} 경험<i>${list.length}</i>`;
+  $('#expDesc').textContent=TYPE_DESC[curType]||'';
   $('#cardList').innerHTML=list.length?list.map(cardHTML).join(''):'<p class="empty">아직 이 유형의 경험이 없어요.<br>오늘 한 일을 말해보세요.</p>';
 }
-$('#chips').onclick=e=>{const b=e.target.closest('.chip');if(b){curType=b.dataset.t;renderExp()}};
+function showExp(t){curType=t;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===(t?'expList':'exp')));
+  if(t){renderExpList();$('#expList').scrollTop=0}else renderExp();
+}
+$('#folders').onclick=e=>{const b=e.target.closest('.folder');if(b)showExp(b.dataset.t)};
+$('#expBack').onclick=()=>showExp(null);
+// 경험 카드를 누르면 STAR 팝업
+let popCard=null;
+const STAR_L={situation:'S',task:'T',action:'A',result:'R'};
+function refreshCards(){renderExp();cur&&$('#sheet').classList.contains('on')&&openDiary(cur.id)}
+function openCard(c){popCard=c;const d=db.diaries.find(x=>x.id===c.diaryId);
+  $('#cardPop').innerHTML=`<div class="grab"></div><span class="tp">${esc(c.type)}</span><h2>${esc(c.title)}</h2>
+  <p class="sum">${esc(summaryOf(c))}</p>
+  <ul class="star">${STAR.map(([k,l])=>`<li><span class="lt">${STAR_L[k]}</span><div><small>${l}</small><p class="${c[k]?'':'no'}">${esc(c[k])||'원문에 나오지 않았어요'}</p></div></li>`).join('')}</ul>
+  <div class="acts">${d?`<a data-act="go">${d.date.replace(/-/g,'.')} 일기 보기 ›</a>`:'<span></span>'}<span><button data-act="edit">수정</button><button data-act="del" style="color:#d55">삭제</button></span></div>
+  <div class="btns"><button class="b-main" data-act="close">닫기</button></div>`;
+  $('#cardDim').classList.add('on');$('#cardPop').scrollTop=0;
+}
+const closeCard=()=>$('#cardDim').classList.remove('on');
 document.addEventListener('click',e=>{
-  const card=e.target.closest('.card[data-id]');if(!card)return;const c=db.cards.find(x=>x.id===card.dataset.id);
-  if(e.target.dataset.go){openDiary(e.target.dataset.go)}
-  else if(e.target.hasAttribute('data-del')){if(confirm('이 경험 카드를 지울까요?')){db.cards=db.cards.filter(x=>x!==c);save();renderExp();cur&&$('#sheet').classList.contains('on')&&openDiary(cur.id)}}
-  else if(e.target.hasAttribute('data-edit')){
-    const f=[['title','제목'],...STAR];
-    for(const [k,l] of f){const v=prompt(l,c[k]);if(v===null)return;c[k]=v}
-    const t=prompt('유형 ('+TYPES.join(', ')+')',c.type);if(t&&TYPES.includes(t))c.type=t;
-    save();renderExp();cur&&$('#sheet').classList.contains('on')&&openDiary(cur.id);
-  }
+  const card=e.target.closest('.card[data-id]');if(!card)return;
+  const c=db.cards.find(x=>x.id===card.dataset.id);if(c)openCard(c);
 });
+$('#cardDim').onclick=e=>{
+  if(e.target.id==='cardDim')return closeCard();
+  const act=e.target.closest('[data-act]')?.dataset.act,c=popCard;if(!act||!c)return;
+  if(act==='close')closeCard();
+  else if(act==='go'){closeCard();openDiary(c.diaryId)}
+  else if(act==='del'){if(confirm('이 경험 카드를 지울까요?')){db.cards=db.cards.filter(x=>x!==c);save();closeCard();refreshCards()}}
+  else if(act==='edit'){
+    const f=[['title','제목'],['summary','요약'],...STAR];
+    for(const [k,l] of f){const v=prompt(l,k==='summary'?summaryOf(c):c[k]);if(v===null)return;c[k]=v}
+    const t=prompt('유형 ('+TYPES.join(', ')+')',c.type);if(t&&TYPES.includes(t))c.type=t;
+    save();refreshCards();openCard(c);
+  }
+};
 
 /* ===== MY ===== */
 let moodView=new Date();moodView.setDate(1);
@@ -531,6 +622,22 @@ $('#wipe').onclick=()=>{if(confirm('모든 기록을 지울까요? 되돌릴 수
 
 /* ===== 시작 ===== */
 (function(){const d=new Date();$('#recDate').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${DAYS[d.getDay()]}요일`;names()})();
+
+/* ===== 바텀시트: 아래로 끌어서 닫기 ===== */
+document.querySelectorAll('.dim .modal').forEach(m=>{
+  let y0=null,dy=0,t0=0,drag=false;
+  m.addEventListener('pointerdown',e=>{if(m.scrollTop>0||e.target.closest('input,textarea'))return;y0=e.clientY;dy=0;t0=Date.now();drag=false});
+  m.addEventListener('pointermove',e=>{if(y0===null)return;dy=e.clientY-y0;
+    if(!drag&&dy>6){drag=true;m.style.transition='none';m.setPointerCapture(e.pointerId)}
+    if(drag)m.style.transform=`translateY(${Math.max(0,dy)}px)`});
+  const end=()=>{if(y0===null)return;y0=null;if(!drag)return;
+    const fast=dy/(Date.now()-t0)>.5; m.style.transition='';m.style.transform='';
+    if(dy>m.offsetHeight*.3||(fast&&dy>40))m.closest('.dim').classList.remove('on');
+    // 끌기 직후 생기는 클릭(버튼 눌림) 막기
+    m.dataset.dragged=1;setTimeout(()=>delete m.dataset.dragged,80)};
+  m.addEventListener('click',ev=>{if(m.dataset.dragged)ev.stopPropagation()},true);
+  m.addEventListener('pointerup',end);m.addEventListener('pointercancel',end);
+});
 </script>
 </body>
 </html>
