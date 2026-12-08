@@ -86,6 +86,6 @@ export default async function handler(req, res) {
     return res.status(200).json(out);
   } catch (e) {
     console.error(e);
-    return res.status(500).json({ error: 'AI 처리 실패' });
+    return res.status(500).json({ error: `AI 처리 실패: ${e.message}` });
   }
 }
