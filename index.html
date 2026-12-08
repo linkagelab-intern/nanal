@@ -113,9 +113,36 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 /* MY */
 .row{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:14px;padding:16px;margin-bottom:10px;font-size:15px}
 .row input{border:none;text-align:right;font:inherit;outline:none;width:140px}
-.stat{display:flex;gap:10px;margin-bottom:22px}
-.stat div{flex:1;background:var(--card);border-radius:16px;padding:16px;text-align:center}
-.stat b{display:block;font-size:24px;margin-bottom:2px}
+.prof{display:flex;align-items:center;gap:16px;margin:10px 0 10px}
+.prof .av{width:72px;height:72px;flex:none;border-radius:50%;box-shadow:0 0 0 6px var(--yellow-soft)}
+.prof h1{font-size:21px;margin:0 0 6px}
+.prof p{font-size:14px;color:var(--sub)}
+.prof p b{color:var(--gold)}
+.box{background:#fff;border-radius:20px;padding:20px;margin-bottom:12px}
+.box h2{font-size:16px;font-weight:700;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.box h2 .nav{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--sub)}
+.box h2 .nav button{color:#bbb;font-size:18px;padding:0 6px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.stat b{display:block;font-size:26px;font-weight:800;margin-bottom:4px}
+.stat div+div{border-left:1px solid var(--line)}
+.stat .cr b{color:var(--gold)}
+.sline{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:18px;padding-top:14px;font-size:14px}
+.sline b{font-size:15px}
+.mbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--yellow-soft);margin-bottom:16px}
+.mbar i{display:block;height:100%}
+.mlist{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:4px}
+.mlist .face{width:38px;margin:0 auto 6px}
+.mlist small{display:block;font-size:11px;color:var(--sub)}
+.mlist b{font-size:15px}
+.mlist .zero{opacity:.35}
+.mnote{margin-top:14px;font-size:13px;color:var(--sub);text-align:center;background:var(--bg);border-radius:12px;padding:10px}
+.mnote b{color:var(--ink)}
+.bars{display:grid;grid-template-columns:auto 1fr 28px;gap:14px 12px;align-items:center;font-size:14px}
+.bars .tr{height:10px;border-radius:5px;background:var(--yellow-soft);overflow:hidden}
+.bars .tr i{display:block;height:100%;border-radius:5px;background:var(--yellow);transition:width .5s}
+.bars span{text-align:right;font-weight:700}
+.bars .z{color:var(--mute)}
+.setlabel{font-size:13px;color:var(--sub);margin:24px 0 10px 4px}
 
 /* 모달 */
 .dim{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:40;display:none;align-items:flex-end}
@@ -181,11 +208,35 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 
   <!-- MY -->
   <section class="screen" id="my">
-    <h1>MY</h1>
-    <div class="stat">
-      <div><b id="stDiary">0</b><span class="small">쓴 일기</span></div>
-      <div><b id="stCard">0</b><span class="small">경험 카드</span></div>
+    <div class="prof">
+      <div class="av" id="myAv"></div>
+      <div><h1><span class="uname"></span>님의 성장 기록</h1><p>나날과 함께한 지 <b id="myDays">1</b>일째</p></div>
     </div>
+    <p class="small" style="margin:0 0 22px">오늘의 작은 경험이 내일의 커리어가 돼요.</p>
+
+    <div class="box">
+      <h2>나의 나날</h2>
+      <div class="stat">
+        <div><b id="stAll">0</b><span class="small">전체 기록</span></div>
+        <div><b id="stDaily">0</b><span class="small">일상 기록</span></div>
+        <div class="cr"><b id="stCareer">0</b><span class="small">커리어 기록</span></div>
+      </div>
+      <div class="sline">이번 달에 남긴 나날<b id="stMonth">0개</b></div>
+    </div>
+
+    <div class="box">
+      <h2>기분 모아보기<span class="nav"><button id="mPrev">‹</button><span id="mTitle"></span><button id="mNext">›</button></span></h2>
+      <div class="mbar" id="mBar"></div>
+      <div class="mlist" id="mList"></div>
+      <p class="mnote" id="mNote"></p>
+    </div>
+
+    <div class="box">
+      <h2>나의 커리어 모아보기<span class="small" id="stCard"></span></h2>
+      <div class="bars" id="bars"></div>
+    </div>
+
+    <p class="setlabel">설정</p>
     <div class="row">이름<input id="nameIn" maxlength="10"></div>
     <div class="row">알림 시간<span class="small">앱 버전에서 제공</span></div>
     <button class="row" style="width:100%" id="resetSample">예시 데이터로 되돌리기<span>›</span></button>
@@ -265,6 +316,7 @@ function sample(){
     {id:'c3',diaryId:'s3',title:'릴스 조회수 800',situation:'첫 홍보 릴스 업로드',task:'동아리를 많이 알려야 함',action:'동아리 활동 장면을 짧게 편집',result:'조회수 800을 기록함',type:'성과'}]};
 }
 let db; try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!db)db=sample();
+if(!db.since)db.since=[...db.diaries.map(d=>d.date)].sort()[0]||ymd(new Date());
 // 예전 카드(상황/한 일/배운 점) → STAR 형식으로 옮김
 db.cards.forEach(c=>{if(c.task===undefined)c.task='';if(c.result===undefined){c.result=c.learned||'';delete c.learned}});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('저장 공간이 부족해요')}};
@@ -442,10 +494,40 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== MY ===== */
-function renderMy(){$('#nameIn').value=db.name;$('#stDiary').textContent=db.diaries.length;$('#stCard').textContent=db.cards.length}
+let moodView=new Date();moodView.setDate(1);
+$('#mPrev').onclick=()=>{moodView.setMonth(moodView.getMonth()-1);renderMoodStat()};
+$('#mNext').onclick=()=>{moodView.setMonth(moodView.getMonth()+1);renderMoodStat()};
+function renderMy(){
+  names();$('#nameIn').value=db.name;
+  const today=ymd(new Date()),first=[db.since,...db.diaries.map(d=>d.date)].filter(Boolean).sort()[0]||today;
+  $('#myDays').textContent=Math.max(1,Math.round((new Date(today)-new Date(first))/864e5)+1);
+  const last=[...db.diaries].sort((a,b)=>a.date<b.date?1:-1)[0];
+  $('#myAv').innerHTML=face(last?last.mood:'happy');
+  // 경험 카드가 하나라도 나온 일기 = 커리어 기록
+  const career=new Set(db.cards.map(c=>c.diaryId)),nC=db.diaries.filter(d=>career.has(d.id)).length;
+  $('#stAll').textContent=db.diaries.length;$('#stCareer').textContent=nC;$('#stDaily').textContent=db.diaries.length-nC;
+  $('#stMonth').textContent=db.diaries.filter(d=>d.date.startsWith(today.slice(0,7))).length+'개';
+  moodView=new Date();moodView.setDate(1);renderMoodStat();
+  // 커리어 유형별 카드 수
+  const cnt=TYPES.map(t=>db.cards.filter(c=>c.type===t).length),max=Math.max(1,...cnt);
+  $('#stCard').textContent=`카드 ${db.cards.length}장`;
+  $('#bars').innerHTML=TYPES.map((t,i)=>`<div>${t}</div><div class="tr"><i style="width:${cnt[i]/max*100}%"></i></div><span class="${cnt[i]?'':'z'}">${cnt[i]}</span>`).join('');
+}
+function renderMoodStat(){
+  const y=moodView.getFullYear(),m=moodView.getMonth(),key=`${y}-${String(m+1).padStart(2,'0')}`;
+  $('#mTitle').textContent=`${y}.${String(m+1).padStart(2,'0')}`;
+  const list=db.diaries.filter(d=>d.date.startsWith(key)),n=list.length;
+  const cnt=MOODS.map(md=>list.filter(d=>moodOf(d.mood).k===md.k).length);
+  $('#mBar').innerHTML=n?MOODS.map((md,i)=>cnt[i]?`<i style="width:${cnt[i]/n*100}%;background:${md.c}"></i>`:'').join(''):'';
+  $('#mList').innerHTML=MOODS.map((md,i)=>`<div class="${cnt[i]?'':'zero'}">${face(md.k)}<b>${cnt[i]}</b><small>${md.l}</small></div>`).join('');
+  const top=Math.max(...cnt),i=cnt.indexOf(top);
+  $('#mNote').innerHTML=!n?'이 달에는 아직 기록이 없어요.':
+    cnt.filter(c=>c===top).length>1?`${m+1}월에는 여러 기분이 고르게 섞여 있었어요. (${n}일 기록)`:
+    `${m+1}월에는 <b>'${MOODS[i].l}'</b>인 날이 가장 많았어요. (${n}일 중 ${top}일)`;
+}
 $('#nameIn').onchange=e=>{db.name=e.target.value.trim()||'나';save();names()};
 $('#resetSample').onclick=()=>{if(confirm('예시 데이터로 되돌릴까요? 지금 기록은 사라져요.')){db=sample();save();renderMy();toast('되돌렸어요')}};
-$('#wipe').onclick=()=>{if(confirm('모든 기록을 지울까요? 되돌릴 수 없어요.')){db={name:db.name,diaries:[],cards:[]};save();renderMy();toast('모두 지웠어요')}};
+$('#wipe').onclick=()=>{if(confirm('모든 기록을 지울까요? 되돌릴 수 없어요.')){db={name:db.name,since:db.since,diaries:[],cards:[]};save();renderMy();toast('모두 지웠어요')}};
 
 /* ===== 시작 ===== */
 (function(){const d=new Date();$('#recDate').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${DAYS[d.getDay()]}요일`;names()})();
