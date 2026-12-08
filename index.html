@@ -54,14 +54,20 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 @keyframes blink{0%,60%,66%,100%{transform:scaleY(1)}63%{transform:scaleY(.08)}}
 @media (prefers-reduced-motion:reduce){.bigmic.live,.bigmic.live .buddy *{animation:none!important}}
 .recstate{font-size:15px;color:var(--sub);text-align:center;line-height:1.5}
-.inputrow{position:absolute;left:16px;right:16px;bottom:100px;display:flex;align-items:flex-end;gap:8px;background:var(--white);border:1px solid var(--line);border-radius:26px;padding:6px}
+[hidden]{display:none!important}
+.composer{position:absolute;left:16px;right:16px;bottom:100px;background:var(--white);border:1px solid var(--line);border-radius:26px;transition:border-color .2s}
+.composer:focus-within{border-color:var(--yellow)}
+.inputrow{display:flex;align-items:flex-end;gap:8px;padding:6px}
 .inputrow textarea{flex:1;border:none;outline:none;resize:none;font:inherit;font-size:15px;max-height:120px;padding:9px 4px;background:none}
 .ibtn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--gold);font-size:24px}
 .ibtn svg{width:20px;fill:currentColor}
 .ibtn.send{background:var(--yellow)}
-.thumb{position:absolute;left:22px;bottom:160px;display:flex;gap:6px;align-items:center}
-.thumb img{width:54px;height:54px;object-fit:cover;border-radius:10px;border:2px solid var(--yellow)}
-.thumb button{font-size:12px;color:var(--sub)}
+.thumb{position:relative;display:inline-block;margin:12px 0 0 12px;animation:thumbIn .25s cubic-bezier(.34,1.56,.64,1)}
+.thumb img{display:block;width:76px;height:76px;object-fit:cover;border-radius:14px;border:1px solid var(--line)}
+.thumb button{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;background:rgba(30,30,30,.6);color:#fff;display:grid;place-items:center;border:2px solid #fff}
+.thumb button svg{width:10px;stroke:#fff;stroke-width:2.4;stroke-linecap:round}
+@keyframes thumbIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+#rec.hasPhoto .center{bottom:260px}
 
 /* 달력 */
 .calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
@@ -245,12 +251,14 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
       </button>
       <p class="recstate" id="recState">오늘 하루, 편하게 말해주세요.<br>버튼을 누르면 녹음이 시작돼요.</p>
     </div>
-    <div class="thumb" id="thumb" hidden><img id="thumbImg" alt=""><button id="thumbDel">삭제</button></div>
+    <div class="composer">
+    <div class="thumb" id="thumb" hidden><img id="thumbImg" alt="첨부한 사진"><button id="thumbDel" aria-label="사진 삭제"><svg viewBox="0 0 10 10"><path d="M1 1l8 8M9 1l-8 8"/></svg></button></div>
     <div class="inputrow">
       <label class="ibtn" aria-label="사진 첨부">+<input type="file" accept="image/*" id="photoIn" hidden></label>
       <textarea id="txt" rows="1" placeholder="글로 써도 괜찮아요"></textarea>
       <button class="ibtn" id="smallMic" aria-label="녹음"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
       <button class="ibtn send" id="sendBtn" aria-label="전송"><svg viewBox="0 0 24 24"><path d="M4 12l1.4 1.4L11 7.8V20h2V7.8l5.6 5.6L20 12l-8-8z"/></svg></button>
+    </div>
     </div>
   </section>
 
@@ -443,10 +451,11 @@ $('#photoIn').onchange=e=>{
   const img=new Image();img.onload=()=>{
     const c=document.createElement('canvas'),s=Math.min(1,900/img.width);
     c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    draft.photo=c.toDataURL('image/jpeg',.75);$('#thumbImg').src=draft.photo;$('#thumb').hidden=false;
+    draft.photo=c.toDataURL('image/jpeg',.75);$('#thumbImg').src=draft.photo;showThumb(true);
   };img.src=URL.createObjectURL(f);e.target.value='';
 };
-$('#thumbDel').onclick=()=>{draft.photo=null;$('#thumb').hidden=true};
+function showThumb(on){$('#thumb').hidden=!on;$('#rec').classList.toggle('hasPhoto',on);if(!on)$('#photoIn').value=''}
+$('#thumbDel').onclick=()=>{draft.photo=null;showThumb(false)};
 
 /* ===== 기분 선택 ===== */
 let pickedMood=null;
@@ -474,7 +483,7 @@ $('#confirm').onclick=async()=>{
   if(draft.audio)audioMem[id]=draft.audio;
   ai.cards.forEach((c,i)=>db.cards.push({id:id+'c'+i,diaryId:id,...c}));
   save();$('#loading').classList.remove('on');
-  $('#txt').value='';autoGrow();draft={photo:null,audio:null,date:null};$('#thumb').hidden=true;
+  $('#txt').value='';autoGrow();draft={photo:null,audio:null,date:null};showThumb(false);
   toast(ai.cards.length?`그림일기 저장! 경험 카드 ${ai.cards.length}장이 생겼어요`:'그림일기가 저장됐어요');
   go('cal');openDiary(id);
 };
