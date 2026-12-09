@@ -278,6 +278,11 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 #splash .sp-g .sp-e.b{animation-name:spEB,spESY,spETB}
 #splash .sp-logo{width:182px;height:32px;flex:none}
 #splash .sp-brand{display:flex;flex-direction:column;align-items:center;gap:14px}
+#splash .sp-noti{position:absolute;top:max(24px,env(safe-area-inset-top));left:24px;right:24px;display:flex;align-items:center;gap:14px;padding:13px 16px;background:rgba(56,56,56,.94);border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.14);color:#fff;font-size:14px;font-weight:500;letter-spacing:-.2px;transform:translateY(calc(-100% - 40px));animation:spNoti 4.4s .7s both}
+#splash .sp-noti-ic{width:34px;height:34px;flex:none}
+#splash .sp-noti-ic .ey{transform-box:fill-box;transform-origin:center;animation:flBlink 2s 1.4s infinite}
+@keyframes spNoti{0%{transform:translateY(calc(-100% - 40px));opacity:0;animation-timing-function:cubic-bezier(.2,1.25,.4,1)}12%{transform:translateY(0);opacity:1}88%{transform:translateY(0);opacity:1;animation-timing-function:cubic-bezier(.5,0,.75,0)}100%{transform:translateY(calc(-100% - 40px));opacity:0}}
+@media (prefers-reduced-motion:reduce){#splash .sp-noti{animation-name:none;transform:none}}
 #splash .sp-tag{font-size:15px;font-weight:500;color:var(--sub);letter-spacing:-.2px}
 @keyframes spBR{0%{--br:0;animation-timing-function:ease-in-out}12.844%{--br:-.097738}16.514%{--br:-.097738;animation-timing-function:ease-in-out}33.028%{--br:.103847}36.697%{--br:.103847;animation-timing-function:ease-in-out}45.872%{--br:0}63.303%{--br:0;animation-timing-function:ease-in-out}69.725%,100%{--br:.116064}}
 @keyframes spBSY{0%{--bsy:1;animation-timing-function:ease-in-out}69.725%,79.817%,89.908%{--bsy:.92;animation-timing-function:ease-in-out}74.771%,84.862%,94.954%{--bsy:1.07;animation-timing-function:ease-in-out}100%{--bsy:1}}
@@ -295,6 +300,10 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 
   <!-- 첫 방문 스플래시 -->
   <div id="splash" aria-hidden="true">
+    <div class="sp-noti">
+      <svg viewBox="0 0 100 100" class="sp-noti-ic"><circle cx="50" cy="50" r="50" fill="#29A6DC"/><g class="ey"><circle cx="37" cy="40" r="13" fill="#fff"/><circle cx="37" cy="40.5" r="7.5" fill="#2B2B2B"/></g><g class="ey"><circle cx="63" cy="40" r="13" fill="#fff"/><circle cx="63" cy="40.5" r="7.5" fill="#2B2B2B"/></g></svg>
+      <p><span class="uname">최민지</span>님, 일기 적을 시간이에요</p>
+    </div>
     <div class="sp-g">
       <img class="sp-body" src="img/splash/body.svg" alt="" width="190" height="191">
       <img class="sp-e" src="img/splash/eye-l.svg" alt="" width="48" height="48" style="left:47px;top:72px">
