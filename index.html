@@ -261,10 +261,59 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 @keyframes flBlink{0%{transform:scaleY(1);animation-timing-function:ease-in-out}3.75%{transform:scaleY(.06)}4.75%{transform:scaleY(.06);animation-timing-function:ease-in-out}9%,100%{transform:scaleY(1)}}
 @media (prefers-reduced-motion:reduce){.floader .fl,.floader .ey{animation:none}}
 @keyframes sp{to{transform:rotate(360deg)}}
+/* 첫 방문 스플래시 (Figma: Splash / Green Motion) */
+@property --btx{syntax:'<number>';initial-value:0;inherits:false}
+@property --bty{syntax:'<number>';initial-value:0;inherits:false}
+@property --br{syntax:'<number>';initial-value:0;inherits:false}
+@property --bsy{syntax:'<number>';initial-value:1;inherits:false}
+@property --etx{syntax:'<number>';initial-value:0;inherits:false}
+@property --esx{syntax:'<number>';initial-value:1;inherits:false}
+@property --esy{syntax:'<number>';initial-value:1;inherits:false}
+#splash{position:absolute;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px;overflow:hidden;transition:opacity .4s}
+#splash.out{opacity:0;pointer-events:none}
+#splash .sp-g{position:relative;width:190px;height:191px;flex:none;transform:translate(calc(var(--btx)*1px),calc(var(--bty)*1px)) rotate(calc(var(--br)*1rad)) scale(1,var(--bsy));animation:spBR 5.45s linear forwards,spBSY 5.45s linear forwards,spBTX 5.45s linear forwards,spBTY 5.45s linear forwards}
+#splash .sp-g img{position:absolute;display:block;max-width:none}
+#splash .sp-g .sp-body{left:0;top:0;width:190px;height:191px}
+#splash .sp-g .sp-e{transform:translateX(calc(var(--etx)*1px)) scaleX(var(--esx)) scaleY(var(--esy));animation:5.45s linear forwards;animation-name:spEA,spESY,spETA}
+#splash .sp-g .sp-e.b{animation-name:spEB,spESY,spETB}
+#splash .sp-logo{width:182px;height:32px;flex:none}
+#splash .sp-brand{display:flex;flex-direction:column;align-items:center;gap:14px}
+#splash .sp-tag{font-size:15px;font-weight:500;color:var(--sub);letter-spacing:-.2px}
+@keyframes spBR{0%{--br:0;animation-timing-function:ease-in-out}12.844%{--br:-.097738}16.514%{--br:-.097738;animation-timing-function:ease-in-out}33.028%{--br:.103847}36.697%{--br:.103847;animation-timing-function:ease-in-out}45.872%{--br:0}63.303%{--br:0;animation-timing-function:ease-in-out}69.725%,100%{--br:.116064}}
+@keyframes spBSY{0%{--bsy:1;animation-timing-function:ease-in-out}69.725%,79.817%,89.908%{--bsy:.92;animation-timing-function:ease-in-out}74.771%,84.862%,94.954%{--bsy:1.07;animation-timing-function:ease-in-out}100%{--bsy:1}}
+@keyframes spBTX{0%{--btx:0;animation-timing-function:ease-in-out}12.844%{--btx:-7}16.514%{--btx:-7;animation-timing-function:ease-in-out}33.028%{--btx:7}36.697%{--btx:7;animation-timing-function:ease-in-out}45.872%{--btx:0}63.303%{--btx:0;animation-timing-function:ease-in-out}69.725%{--btx:7;animation-timing-function:ease-in-out}79.817%{--btx:110;animation-timing-function:ease-in-out}89.908%{--btx:220;animation-timing-function:ease-in-out}100%{--btx:330}}
+@keyframes spBTY{0%,69.725%,79.817%,89.908%{--bty:0;animation-timing-function:ease-in-out}74.771%,84.862%,94.954%{--bty:-50;animation-timing-function:ease-in-out}100%{--bty:0}}
+@keyframes spESY{0%{--esy:1}49.541%,55.963%{--esy:1;animation-timing-function:ease-in-out}51.376%,57.798%{--esy:.05;animation-timing-function:ease-in-out}53.211%,59.633%,100%{--esy:1}}
+@keyframes spEA{0%{--esx:1;animation-timing-function:ease-in-out}12.844%{--esx:.505875}16.514%{--esx:.505875;animation-timing-function:ease-in-out}33.028%{--esx:.85984}36.697%{--esx:.85984;animation-timing-function:ease-in-out}45.872%{--esx:1}63.303%{--esx:1;animation-timing-function:ease-in-out}69.725%,100%{--esx:.798069}}
+@keyframes spETA{0%{--etx:0;animation-timing-function:ease-in-out}12.844%{--etx:-58.451}16.514%{--etx:-58.451;animation-timing-function:ease-in-out}33.028%{--etx:77.277}36.697%{--etx:77.277;animation-timing-function:ease-in-out}45.872%{--etx:0}63.303%{--etx:0;animation-timing-function:ease-in-out}69.725%,100%{--etx:84.894}}
+@keyframes spEB{0%{--esx:1;animation-timing-function:ease-in-out}12.844%{--esx:.887539}16.514%{--esx:.887539;animation-timing-function:ease-in-out}33.028%{--esx:.460126}36.697%{--esx:.460126;animation-timing-function:ease-in-out}45.872%{--esx:1}63.303%{--esx:1;animation-timing-function:ease-in-out}69.725%,100%{--esx:.365297}}
+@keyframes spETB{0%{--etx:0;animation-timing-function:ease-in-out}12.844%{--etx:-73.266}16.514%{--etx:-73.266;animation-timing-function:ease-in-out}33.028%{--etx:60.669}36.697%{--etx:60.669;animation-timing-function:ease-in-out}45.872%{--etx:0}63.303%{--etx:0;animation-timing-function:ease-in-out}69.725%,100%{--etx:64.461}}
 </style>
 </head>
 <body>
 <div id="app">
+
+  <!-- 첫 방문 스플래시 -->
+  <div id="splash" aria-hidden="true">
+    <div class="sp-g">
+      <img class="sp-body" src="img/splash/body.svg" alt="" width="190" height="191">
+      <img class="sp-e" src="img/splash/eye-l.svg" alt="" width="48" height="48" style="left:47px;top:72px">
+      <img class="sp-e b" src="img/splash/eye-r.svg" alt="" width="48" height="48" style="left:96px;top:72px">
+      <img class="sp-e b" src="img/splash/pupil-r.svg" alt="" width="27" height="27" style="left:107px;top:83px">
+      <img class="sp-e" src="img/splash/pupil-l.svg" alt="" width="27" height="27" style="left:57px;top:84px">
+    </div>
+    <div class="sp-brand">
+      <img class="sp-logo" src="img/logo.svg" alt="NANAL">
+      <p class="sp-tag">말로 남긴 하루, AI가 경험으로 정리해요</p>
+    </div>
+  </div>
+  <script>
+  (function(){var el=document.getElementById('splash'),K='nanal-splash-seen',seen=true;
+    try{seen=!!localStorage.getItem(K);if(!seen)localStorage.setItem(K,'1')}catch(e){}
+    if(seen){el.remove();return}
+    setTimeout(function(){el.classList.add('out');setTimeout(function(){el.remove()},400)},5450);
+  })();
+  </script>
 
   <!-- 녹음 -->
   <section class="screen on" id="rec">
