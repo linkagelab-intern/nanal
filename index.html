@@ -91,10 +91,11 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 .calhead b{font-size:20px}
 .calhead button{color:#bbb;font-size:22px;padding:0 8px}
 /* 달력이 탭바 위 남은 높이를 꽉 채우도록 */
-#cal.on{display:flex;flex-direction:column;padding-left:14px;padding-right:14px;padding-bottom:104px}
+#cal.on{display:flex;flex-direction:column;padding-left:14px;padding-right:14px;padding-bottom:0}
+#cal.on::after{content:'';flex:none;height:130px} /* 탭바에 가리지 않게 마지막 줄 아래 스크롤 여백 */
 #cal .logo,#cal .hero,#cal>.small,#cal .calhead{margin-left:8px;margin-right:8px}
 .week,.days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
-.days{flex:1;min-height:0;grid-auto-rows:minmax(64px,1fr)}
+.days{flex:1 0 auto;grid-auto-rows:minmax(64px,1fr)}
 .week{font-size:12px;color:var(--sub);margin-bottom:8px}
 .days{gap:6px}
 .day{display:flex;min-height:0;flex-direction:column;align-items:stretch;padding:5px 0 0 6px;font-size:13px;font-weight:700;color:#555;border-radius:10px;text-align:left;background:transparent}
@@ -132,7 +133,15 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 .d-title input{flex:1;border:none;outline:none;font:inherit;font-weight:700}
 .play{width:34px;height:34px;border-radius:50%;background:var(--yellow);color:var(--gold);display:grid;place-items:center;flex:none}
 .play svg{width:14px;fill:currentColor}
+.play.on{background:var(--gold);color:#fff}
 .d-body{padding:0 14px 6px;font-size:16px;line-height:40px;background-image:linear-gradient(transparent 39px,var(--line) 39px);background-size:100% 40px;min-height:200px;white-space:pre-wrap;outline:none}
+.dnav{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+.dnav button{display:flex;align-items:center;gap:4px;height:40px;padding:0 14px;border-radius:20px;background:var(--yellow-soft);color:var(--gold);font-size:13px;font-weight:700}
+.dnav button:disabled{visibility:hidden}
+.dnav svg{width:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.diary.slide-l{animation:slideL .22s ease-out}.diary.slide-r{animation:slideR .22s ease-out}
+@keyframes slideL{from{opacity:0;transform:translateX(28px)}}@keyframes slideR{from{opacity:0;transform:translateX(-28px)}}
+@media (prefers-reduced-motion:reduce){.diary.slide-l,.diary.slide-r{animation:none}}
 .rawbar{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:var(--yellow-soft);border-bottom:1.5px solid var(--line);font-size:12px;color:var(--gold);font-weight:600}
 .rawbar button{font-size:12px;font-weight:700;color:var(--gold);text-decoration:underline}
 .diary.raw .d-body{color:#555}
@@ -446,6 +455,10 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
       <div class="rawbar" id="rawBar" hidden><span>말한 그대로의 원문이에요</span><button id="rawBack">정리된 글 보기</button></div>
       <div class="d-body" id="dBody"></div>
     </div>
+    <div class="dnav">
+      <button id="prevD"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span></span></button>
+      <button id="nextD"><span></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
     <div class="d-cards" id="dCards"></div>
   </div>
 
@@ -646,6 +659,7 @@ $('#days').onclick=e=>{const b=e.target.closest('.day');if(!b)return;const di=db
 /* ===== 그림일기 ===== */
 let cur=null;const DAYS='일월화수목금토';
 function openDiary(id){
+  stopAudio();
   cur=db.diaries.find(d=>d.id===id);if(!cur)return;
   const dt=new Date(cur.date+'T00:00');
   $('#dDate').innerHTML=`<b>${dt.getFullYear()}</b>년 <b>${dt.getMonth()+1}</b>월 <b>${dt.getDate()}</b>일 <b>${DAYS[dt.getDay()]}</b>요일`;
@@ -655,9 +669,25 @@ function openDiary(id){
   $('#dTitle').value=cur.title;$('#dBody').contentEditable=false;setRaw(false);
   const cs=db.cards.filter(c=>c.diaryId===id);
   $('#dCards').innerHTML=cs.length?'<p>이 일기에서 나온 경험 카드</p>'+cs.map(cardHTML).join(''):'';
+  // 어제/내일 이동: 일기가 있는 가장 가까운 앞뒤 날짜로
+  const [pv,nx]=adjDiaries(cur),lbl=d=>{const t=new Date(d.date+'T00:00'),y=new Date(cur.date+'T00:00');
+    const diff=Math.round((t-y)/864e5);return diff===-1?'어제':diff===1?'내일':`${t.getMonth()+1}월 ${t.getDate()}일`};
+  $('#prevD').disabled=!pv;$('#nextD').disabled=!nx;
+  $('#prevD span').textContent=pv?lbl(pv):'';$('#nextD span').textContent=nx?lbl(nx):'';
   $('#menu').classList.remove('on');$('#sheet').classList.add('on');$('#sheet').scrollTop=0;
 }
-$('#closeSheet').onclick=()=>{$('#sheet').classList.remove('on');renderCal()};
+function adjDiaries(d){const s=[...db.diaries].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0),i=s.indexOf(d);return [s[i-1],s[i+1]]}
+function goDiary(dir){const t=adjDiaries(cur)[dir<0?0:1];if(!t)return;
+  if(document.activeElement)document.activeElement.blur(); // 수정 중이던 내용 먼저 저장
+  openDiary(t.id);const el=$('.diary');el.classList.remove('slide-l','slide-r');void el.offsetWidth;el.classList.add(dir<0?'slide-r':'slide-l')}
+$('#prevD').onclick=()=>goDiary(-1);$('#nextD').onclick=()=>goDiary(1);
+// 일기 카드를 좌우로 밀어도 이동
+(function(){let x0,y0;const el=$('.diary');
+  el.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
+  el.addEventListener('touchend',e=>{if(x0==null||$('#dBody').isContentEditable)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)goDiary(dx>0?-1:1)},{passive:true});
+})();
+$('#closeSheet').onclick=()=>{stopAudio();$('#sheet').classList.remove('on');renderCal()};
 $('#dTitle').onchange=e=>{cur.title=e.target.value;save()};
 $('#moreBtn').onclick=()=>$('#menu').classList.toggle('on');
 $('#mEdit').onclick=()=>{$('#menu').classList.remove('on');setRaw(false);const b=$('#dBody');b.contentEditable=true;b.focus();
@@ -671,13 +701,23 @@ function setRaw(on){showRaw=on&&!!cur.raw;
 $('#mRaw').onclick=()=>{$('#menu').classList.remove('on');if(!cur.raw||cur.raw===cur.text){toast('원문과 정리된 글이 같아요');return}setRaw(!showRaw)};
 $('#rawBack').onclick=()=>setRaw(false);
 $('#mDel').onclick=()=>{if(!confirm('이 일기를 지울까요? 경험 카드도 함께 지워져요.'))return;
-  db.diaries=db.diaries.filter(d=>d!==cur);db.cards=db.cards.filter(c=>c.diaryId!==cur.id);save();$('#sheet').classList.remove('on');renderCal();toast('삭제했어요')};
+  stopAudio();db.diaries=db.diaries.filter(d=>d!==cur);db.cards=db.cards.filter(c=>c.diaryId!==cur.id);save();$('#sheet').classList.remove('on');renderCal();toast('삭제했어요')};
 // 재생할 음성이 있는지: 더미 데이터의 파일 경로, 또는 이번 접속에서 녹음한 음성(새로고침하면 사라짐)
 function hasAudio(d){return typeof d.audio==='string'&&(/\.(mp3|m4a|wav|webm|ogg)$/i.test(d.audio)||!!audioMem[d.audio])}
+// 음성 재생: 한 번에 하나만 재생하고, 재생 중에 누르면 멈춤
+const PLAY_IC='<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',STOP_IC='<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+let player=null;
+function setPlayUI(on){const b=$('#playBtn');b.innerHTML=on?STOP_IC:PLAY_IC;b.classList.toggle('on',on);b.setAttribute('aria-label',on?'재생 멈추기':'내 목소리 다시 듣기')}
+function stopAudio(){if(!player)return;const p=player;player=null;p.pause();p.currentTime=0;if(p._url)URL.revokeObjectURL(p._url);setPlayUI(false)}
 $('#playBtn').onclick=()=>{
-  // 더미 데이터: audio에 파일 경로(예: 'samples/voice1.m4a')를 넣으면 그 파일을 재생
-  if(typeof cur.audio==='string'&&/\.(mp3|m4a|wav|webm|ogg)$/i.test(cur.audio)){new Audio(cur.audio).play().catch(()=>toast('녹음 파일을 찾을 수 없어요'));return}
-  const b=audioMem[cur.audio];if(!b){toast('저장된 녹음이 없어요');return}new Audio(URL.createObjectURL(b)).play()};
+  if(player){stopAudio();return}
+  let src,url;
+  // 더미 데이터: audio에 파일 경로(예: 'voice/xx.m4a')가 있으면 그 파일을 재생
+  if(typeof cur.audio==='string'&&/\.(mp3|m4a|wav|webm|ogg)$/i.test(cur.audio))src=cur.audio;
+  else{const b=audioMem[cur.audio];if(!b){toast('저장된 녹음이 없어요');return}src=url=URL.createObjectURL(b)}
+  const a=new Audio(src);a._url=url;player=a;setPlayUI(true);
+  a.onended=()=>{if(player===a)stopAudio()};
+  a.play().catch(()=>{if(player===a){stopAudio();toast('녹음 파일을 찾을 수 없어요')}})};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ===== 경험 ===== */
