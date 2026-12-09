@@ -37,7 +37,6 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 /* 녹음 탭 */
 .logo{display:block;width:92px;height:auto;margin:-2px 0 22px;flex:none;user-select:none;-webkit-user-drag:none}
 #rec .logo{position:absolute;left:22px;top:26px;margin:0;z-index:2}
-#cal .logo{margin-left:8px}
 .logo+.hero{margin-top:0}
 #rec .center{position:absolute;inset:0 0 170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 .bigmic{width:148px;height:148px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;box-shadow:0 0 0 14px var(--yellow-soft);transition:.2s}
@@ -74,12 +73,12 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 #rec.hasPhoto .center{bottom:260px}
 
 /* 달력 */
-.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin:22px 0 18px}
 .calhead b{font-size:20px}
 .calhead button{color:#bbb;font-size:22px;padding:0 8px}
 /* 달력이 탭바 위 남은 높이를 꽉 채우도록 */
 #cal.on{display:flex;flex-direction:column;padding-left:14px;padding-right:14px;padding-bottom:104px}
-#cal h1,#cal .calhead{padding:0 8px}
+#cal .logo,#cal .hero,#cal>.small,#cal .calhead{margin-left:8px;margin-right:8px}
 .week,.days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
 .days{flex:1;min-height:0;grid-auto-rows:minmax(64px,1fr)}
 .week{font-size:12px;color:var(--sub);margin-bottom:8px}
@@ -87,7 +86,7 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 .day{display:flex;min-height:0;flex-direction:column;align-items:stretch;padding:5px 0 0 6px;font-size:13px;font-weight:700;color:#555;border-radius:10px;text-align:left;background:transparent}
 .day .num{line-height:1}
 .day .emo{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 6px 6px 0}
-.day .emo .face{width:min(88%,68px);max-height:100%}
+.day .emo .face{width:min(52%,34px);max-height:100%}
 .day.has{background:transparent}
 .day.has .num{color:#000;font-weight:800}
 .day.today .num{color:var(--gold)}
@@ -269,7 +268,7 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 
   <!-- 녹음 -->
   <section class="screen on" id="rec">
-    <img class="logo" src="logo.svg" alt="NANAL">
+    <img class="logo" src="img/logo.svg" alt="NANAL">
     <div class="center">
       <p class="small" id="recDate"></p>
       <button class="bigmic" id="bigMic" aria-label="녹음">
@@ -294,8 +293,9 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 
   <!-- 다이어리 -->
   <section class="screen" id="cal">
-    <img class="logo" src="logo.svg" alt="NANAL">
-    <h1><span class="uname"></span>님의 나날</h1>
+    <img class="logo" src="img/logo.svg" alt="NANAL">
+    <p class="hero"><span class="uname"></span>님,<br><span class="hl">나날</span>이 모이고 있어요.</p>
+    <p class="small" id="calSub"></p>
     <div class="calhead"><b id="calTitle"></b><div><button id="prevM">‹</button><button id="nextM">›</button></div></div>
     <div class="week"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
     <div class="days" id="days"></div>
@@ -303,7 +303,7 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 
   <!-- 경험 -->
   <section class="screen" id="exp">
-    <img class="logo" src="logo.svg" alt="NANAL">
+    <img class="logo" src="img/logo.svg" alt="NANAL">
     <p class="hero"><span class="uname"></span>님,<br><span class="hl">경험</span>이 쌓이고 있어요.</p>
     <p class="small">오늘의 작은 경험이 내일의 커리어가 돼요.</p>
     <div class="folders" id="folders"></div>
@@ -311,7 +311,7 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 
   <!-- 경험 (유형별 목록) -->
   <section class="screen" id="expList">
-    <img class="logo" src="logo.svg" alt="NANAL">
+    <img class="logo" src="img/logo.svg" alt="NANAL">
     <div class="lhead"><button id="expBack" aria-label="뒤로">‹</button><h1 id="expTitle"></h1></div>
     <p class="small ldesc" id="expDesc"></p>
     <div id="cardList"></div>
@@ -319,7 +319,7 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 
   <!-- MY -->
   <section class="screen" id="my">
-    <img class="logo" src="logo.svg" alt="NANAL">
+    <img class="logo" src="img/logo.svg" alt="NANAL">
     <div class="prof">
       <div class="av" id="myAv"></div>
       <div><h1><span class="uname"></span>님의 성장 기록</h1><p>나날과 함께한 지 <b id="myDays">1</b>일째</p></div>
@@ -402,6 +402,7 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
   </nav>
 </div>
 
+<script src="dummy-data.js"></script>
 <script>
 /* ===== 설정 ===== */
 const MOODS=[{k:'happy',c:'#22C055',l:'좋음'},{k:'calm',c:'#F7C82E',l:'그저 그럼'},{k:'tired',c:'#F58220',l:'지침'},{k:'angry',c:'#DD4F2A',l:'화남'}];
@@ -424,6 +425,7 @@ const $=s=>document.querySelector(s);
 /* ===== 저장소 (기기에만) ===== */
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 function sample(){
+  if(window.DUMMY)return JSON.parse(JSON.stringify(window.DUMMY)); // dummy-data.js (시트에서 만든 더미 데이터)
   const t=new Date(),d=n=>{const x=new Date(t);x.setDate(t.getDate()-n);return ymd(x)};
   return {name:'가나다',diaries:[
     {id:'s1',date:d(1),mood:'happy',title:'아이디어가 셋으로 갈린 날',raw:'어 오늘 공모전 회의를 했는데 음 아이디어가 셋으로 갈렸다. 그니까 다들 자기 것이 좋다고 해서 내가 기준표를 만들어서 점수로 비교해보자고 했다. 생각보다 금방 정해졌다.',text:'오늘 공모전 회의를 했는데 아이디어가 셋으로 갈렸다. 다들 자기 것이 좋다고 해서 내가 기준표를 만들어서 점수로 비교해보자고 했다. 생각보다 금방 정해졌다.',photo:null,audio:null},
@@ -553,6 +555,9 @@ $('#nextM').onclick=()=>{view.setMonth(view.getMonth()+1);renderCal()};
 function renderCal(){
   names();const y=view.getFullYear(),m=view.getMonth(),today=ymd(new Date());
   $('#calTitle').textContent=`${y}년 ${m+1}월`;
+  const now=new Date(),key=`${y}-${String(m+1).padStart(2,'0')}`,n=db.diaries.filter(d=>d.date.startsWith(key)).length;
+  const isNow=y===now.getFullYear()&&m===now.getMonth(),future=new Date(y,m,1)>now;
+  $('#calSub').textContent=n?`${m+1}월에는 ${n}일의 하루를 남겼어요.`:future?'아직 오지 않은 달이에요.':isNow?'이번 달 첫 하루를 들려주세요.':`${m+1}월에는 남긴 하루가 없어요.`;
   const start=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate();let h='';
   for(let i=0;i<start;i++)h+='<div></div>';
   for(let d=1;d<=last;d++){
