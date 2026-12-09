@@ -35,6 +35,10 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 .tab svg{width:24px;height:24px;fill:currentColor}
 
 /* 녹음 탭 */
+.logo{display:block;width:92px;height:auto;margin:-2px 0 22px;flex:none;user-select:none;-webkit-user-drag:none}
+#rec .logo{position:absolute;left:22px;top:26px;margin:0;z-index:2}
+#cal .logo{margin-left:8px}
+.logo+.hero{margin-top:0}
 #rec .center{position:absolute;inset:0 0 170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 .bigmic{width:148px;height:148px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;box-shadow:0 0 0 14px var(--yellow-soft);transition:.2s}
 .bigmic{position:relative}
@@ -265,6 +269,7 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 
   <!-- 녹음 -->
   <section class="screen on" id="rec">
+    <img class="logo" src="logo.svg" alt="NANAL">
     <div class="center">
       <p class="small" id="recDate"></p>
       <button class="bigmic" id="bigMic" aria-label="녹음">
@@ -274,7 +279,7 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
         <svg class="mic" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
       </button>
       <div class="floader sm" id="recLoader" hidden></div>
-      <p class="recstate" id="recState">오늘 하루, 편하게 말해주세요.<br>버튼을 누르면 녹음이 시작돼요.</p>
+      <p class="recstate" id="recState"></p>
     </div>
     <div class="composer">
     <div class="thumb" id="thumb" hidden><img id="thumbImg" alt="첨부한 사진"><button id="thumbDel" aria-label="사진 삭제"><svg viewBox="0 0 10 10"><path d="M1 1l8 8M9 1l-8 8"/></svg></button></div>
@@ -289,6 +294,7 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 
   <!-- 다이어리 -->
   <section class="screen" id="cal">
+    <img class="logo" src="logo.svg" alt="NANAL">
     <h1><span class="uname"></span>님의 나날</h1>
     <div class="calhead"><b id="calTitle"></b><div><button id="prevM">‹</button><button id="nextM">›</button></div></div>
     <div class="week"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
@@ -297,6 +303,7 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 
   <!-- 경험 -->
   <section class="screen" id="exp">
+    <img class="logo" src="logo.svg" alt="NANAL">
     <p class="hero"><span class="uname"></span>님,<br><span class="hl">경험</span>이 쌓이고 있어요.</p>
     <p class="small">오늘의 작은 경험이 내일의 커리어가 돼요.</p>
     <div class="folders" id="folders"></div>
@@ -304,6 +311,7 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 
   <!-- 경험 (유형별 목록) -->
   <section class="screen" id="expList">
+    <img class="logo" src="logo.svg" alt="NANAL">
     <div class="lhead"><button id="expBack" aria-label="뒤로">‹</button><h1 id="expTitle"></h1></div>
     <p class="small ldesc" id="expDesc"></p>
     <div id="cardList"></div>
@@ -311,6 +319,7 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 
   <!-- MY -->
   <section class="screen" id="my">
+    <img class="logo" src="logo.svg" alt="NANAL">
     <div class="prof">
       <div class="av" id="myAv"></div>
       <div><h1><span class="uname"></span>님의 성장 기록</h1><p>나날과 함께한 지 <b id="myDays">1</b>일째</p></div>
@@ -440,7 +449,8 @@ function go(t){
   ({cal:renderCal,exp:renderExp,my:renderMy})[t]?.();
 }
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{if(b.dataset.t==='exp')curType=null;go(b.dataset.t)});
-function names(){document.querySelectorAll('.uname').forEach(e=>e.textContent=db.name||'나')}
+const idleText=()=>`${esc(db.name||'나')}님, 오늘 하루를 편하게 들려주세요.<br>그 안의 경험은 나날이 대신 정리해 드려요.`;
+function names(){if(!recording)$('#recState').innerHTML=idleText();document.querySelectorAll('.uname').forEach(e=>e.textContent=db.name||'나')}
 const moodOf=k=>MOODS.find(m=>m.k===k)||MOODS[1];
 // 새벽 4시 전이면 전날
 function defaultDate(){const d=new Date();if(d.getHours()<4)d.setDate(d.getDate()-1);return ymd(d)}
@@ -452,7 +462,7 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 document.querySelectorAll('.floader').forEach(el=>el.innerHTML=['angry','tired','calm','happy','listen'].map(k=>`<span class="fl">${face(k)}</span>`).join(''));
 function setRecUI(on){$('#recLoader').hidden=!on;
   recording=on;$('#bigMic').classList.toggle('live',on);
-  $('#recState').innerHTML=on?'듣고 있어요…<br>다 말했으면 버튼을 한 번 더 눌러주세요.':'오늘 하루, 편하게 말해주세요.<br>버튼을 누르면 녹음이 시작돼요.';
+  $('#recState').innerHTML=on?'듣고 있어요…<br>다 말했으면 버튼을 한 번 더 눌러주세요.':idleText();
 }
 async function toggleRec(){
   if(recording){rec?.stop();mediaRec?.state==='recording'&&mediaRec.stop();setRecUI(false);return}
