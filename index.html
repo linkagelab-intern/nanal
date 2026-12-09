@@ -651,6 +651,7 @@ function openDiary(id){
   $('#dDate').innerHTML=`<b>${dt.getFullYear()}</b>년 <b>${dt.getMonth()+1}</b>월 <b>${dt.getDate()}</b>일 <b>${DAYS[dt.getDay()]}</b>요일`;
   $('#dMood').innerHTML=face(cur.mood);
   $('#dPic').innerHTML=cur.photo?`<img src="${cur.photo}" alt="">`:`<span class="ph">${face(cur.mood)}</span>`; // 기분별 기본 이미지 자리
+  $('#playBtn').hidden=!hasAudio(cur);
   $('#dTitle').value=cur.title;$('#dBody').contentEditable=false;setRaw(false);
   const cs=db.cards.filter(c=>c.diaryId===id);
   $('#dCards').innerHTML=cs.length?'<p>이 일기에서 나온 경험 카드</p>'+cs.map(cardHTML).join(''):'';
@@ -671,6 +672,8 @@ $('#mRaw').onclick=()=>{$('#menu').classList.remove('on');if(!cur.raw||cur.raw==
 $('#rawBack').onclick=()=>setRaw(false);
 $('#mDel').onclick=()=>{if(!confirm('이 일기를 지울까요? 경험 카드도 함께 지워져요.'))return;
   db.diaries=db.diaries.filter(d=>d!==cur);db.cards=db.cards.filter(c=>c.diaryId!==cur.id);save();$('#sheet').classList.remove('on');renderCal();toast('삭제했어요')};
+// 재생할 음성이 있는지: 더미 데이터의 파일 경로, 또는 이번 접속에서 녹음한 음성(새로고침하면 사라짐)
+function hasAudio(d){return typeof d.audio==='string'&&(/\.(mp3|m4a|wav|webm|ogg)$/i.test(d.audio)||!!audioMem[d.audio])}
 $('#playBtn').onclick=()=>{
   // 더미 데이터: audio에 파일 경로(예: 'samples/voice1.m4a')를 넣으면 그 파일을 재생
   if(typeof cur.audio==='string'&&/\.(mp3|m4a|wav|webm|ogg)$/i.test(cur.audio)){new Audio(cur.audio).play().catch(()=>toast('녹음 파일을 찾을 수 없어요'));return}
