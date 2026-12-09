@@ -243,7 +243,20 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 .toast.on{opacity:1}
 .loading{position:absolute;inset:0;background:rgba(255,249,236,.92);z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:600}
 .loading.on{display:flex}
-.spin{width:40px;height:40px;border:4px solid var(--yellow-soft);border-top-color:var(--yellow);border-radius:50%;animation:sp 1s linear infinite}
+/* 캐릭터 로딩 (Figma: 로딩 > Loading / Motion) */
+.floader{--s:44px;display:flex;align-items:flex-end;gap:calc(var(--s)*.14);padding-top:calc(var(--s)*.25)}
+.floader.sm{--s:24px;margin-top:14px}
+.floader .fl{display:block;width:var(--s);animation:flHop 2s infinite}
+.floader .fl .face{width:100%}
+.floader .ey{transform-box:fill-box;transform-origin:center;animation:flBlink 2s infinite}
+.floader .fl:nth-child(2){animation-delay:.3s}.floader .fl:nth-child(3){animation-delay:.6s}
+.floader .fl:nth-child(4){animation-delay:.9s}.floader .fl:nth-child(5){animation-delay:1.2s}
+.floader .fl:nth-child(1) .ey{animation-delay:.42s}.floader .fl:nth-child(2) .ey{animation-delay:1.13s}
+.floader .fl:nth-child(3) .ey{animation-delay:.17s}.floader .fl:nth-child(4) .ey{animation-delay:1.62s}
+.floader .fl:nth-child(5) .ey{animation-delay:.83s}
+@keyframes flHop{0%{transform:translateY(0);animation-timing-function:ease-in-out}15%{transform:translateY(-21%);animation-timing-function:ease-in-out}30%,100%{transform:translateY(0)}}
+@keyframes flBlink{0%{transform:scaleY(1);animation-timing-function:ease-in-out}3.75%{transform:scaleY(.06)}4.75%{transform:scaleY(.06);animation-timing-function:ease-in-out}9%,100%{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.floader .fl,.floader .ey{animation:none}}
 @keyframes sp{to{transform:rotate(360deg)}}
 </style>
 </head>
@@ -260,6 +273,7 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
           <g class="eye"><circle cx="63" cy="40" r="13" fill="#fff"/><circle cx="63" cy="40.5" r="7.5" fill="#2B2B2B"/></g></g></g></svg>
         <svg class="mic" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
       </button>
+      <div class="floader sm" id="recLoader" hidden></div>
       <p class="recstate" id="recState">오늘 하루, 편하게 말해주세요.<br>버튼을 누르면 녹음이 시작돼요.</p>
     </div>
     <div class="composer">
@@ -368,7 +382,7 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
   <!-- 경험 카드 (STAR) -->
   <div class="dim" id="cardDim"><div class="modal cpop" id="cardPop"></div></div>
 
-  <div class="loading" id="loading"><div class="spin"></div>그림일기를 그리고 있어요…</div>
+  <div class="loading" id="loading"><div class="floader" id="aiLoader"></div>그림일기를 그리고 있어요…</div>
   <div class="toast" id="toast"></div>
 
   <nav class="tabbar">
@@ -385,8 +399,9 @@ const MOODS=[{k:'happy',c:'#22C055',l:'좋음'},{k:'calm',c:'#F7C82E',l:'그저 
 let _sv=0;
 // 첨부해주신 표정 이미지를 SVG로 옮김 (어디서나 선명하게)
 function face(k){const m=moodOf(k),id='f'+(_sv++);let eyes='';
-  const lid=(cx,poly)=>`<clipPath id="${id}${cx}"><polygon points="${poly}"/></clipPath><g clip-path="url(#${id}${cx})"><circle cx="${cx}" cy="50" r="14" fill="#fff"/><circle cx="${cx}" cy="51" r="9" fill="#2B2B2B"/></g>`;
-  if(k==='happy')eyes=[35,65].map(x=>`<circle cx="${x}" cy="50" r="14" fill="#fff"/><circle cx="${x}" cy="50" r="8.5" fill="#2B2B2B"/>`).join('');
+  const lid=(cx,poly)=>`<clipPath id="${id}${cx}"><polygon points="${poly}"/></clipPath><g class="ey"><g clip-path="url(#${id}${cx})"><circle cx="${cx}" cy="50" r="14" fill="#fff"/><circle cx="${cx}" cy="51" r="9" fill="#2B2B2B"/></g></g>`;
+  if(k==='listen')return `<svg viewBox="0 0 100 100" class="face"><circle cx="50" cy="50" r="50" fill="#29A6DC"/>${[37,63].map(x=>`<g class="ey"><circle cx="${x}" cy="40" r="13" fill="#fff"/><circle cx="${x}" cy="40.5" r="7.5" fill="#2B2B2B"/></g>`).join('')}</svg>`;
+  if(k==='happy')eyes=[35,65].map(x=>`<g class="ey"><circle cx="${x}" cy="50" r="14" fill="#fff"/><circle cx="${x}" cy="50" r="8.5" fill="#2B2B2B"/></g>`).join('');
   else if(k==='angry')eyes=lid(35,'15,40 50,58 50,70 15,70')+lid(65,'85,40 50,58 50,70 85,70');
   else if(k==='tired')eyes=lid(35,'15,53 50,51 50,70 15,70')+lid(65,'50,51 85,53 85,70 50,70');
   else eyes=lid(35,'15,47 50,47 50,70 15,70')+lid(65,'50,47 85,47 85,70 50,70');
@@ -433,7 +448,9 @@ function defaultDate(){const d=new Date();if(d.getHours()<4)d.setDate(d.getDate(
 /* ===== 녹음 (Web Speech API) ===== */
 let draft={photo:null,audio:null,date:null}, rec=null, recording=false, mediaRec=null, chunks=[];
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-function setRecUI(on){
+// 로딩 캐릭터 다섯 (빨강·주황·노랑·초록·파랑)
+document.querySelectorAll('.floader').forEach(el=>el.innerHTML=['angry','tired','calm','happy','listen'].map(k=>`<span class="fl">${face(k)}</span>`).join(''));
+function setRecUI(on){$('#recLoader').hidden=!on;
   recording=on;$('#bigMic').classList.toggle('live',on);
   $('#recState').innerHTML=on?'듣고 있어요…<br>다 말했으면 버튼을 한 번 더 눌러주세요.':'오늘 하루, 편하게 말해주세요.<br>버튼을 누르면 녹음이 시작돼요.';
 }
