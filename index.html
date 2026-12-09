@@ -427,7 +427,7 @@ const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 function sample(){
   if(window.DUMMY)return JSON.parse(JSON.stringify(window.DUMMY)); // dummy-data.js (시트에서 만든 더미 데이터)
   const t=new Date(),d=n=>{const x=new Date(t);x.setDate(t.getDate()-n);return ymd(x)};
-  return {name:'가나다',diaries:[
+  return {name:'최민지',diaries:[
     {id:'s1',date:d(1),mood:'happy',title:'아이디어가 셋으로 갈린 날',raw:'어 오늘 공모전 회의를 했는데 음 아이디어가 셋으로 갈렸다. 그니까 다들 자기 것이 좋다고 해서 내가 기준표를 만들어서 점수로 비교해보자고 했다. 생각보다 금방 정해졌다.',text:'오늘 공모전 회의를 했는데 아이디어가 셋으로 갈렸다. 다들 자기 것이 좋다고 해서 내가 기준표를 만들어서 점수로 비교해보자고 했다. 생각보다 금방 정해졌다.',photo:null,audio:null},
     {id:'s2',date:d(3),mood:'tired',title:'마감 전날',raw:'과제 마감이라 하루 종일 도서관에 있었다. 너무 피곤하다.',text:'과제 마감이라 하루 종일 도서관에 있었다. 너무 피곤하다.',photo:null,audio:null},
     {id:'s3',date:d(5),mood:'calm',title:'릴스 처음 만들어 본 날',raw:'동아리 홍보 릴스를 처음 만들어봤다. 편집 앱 쓰는 법을 유튜브로 배웠고 조회수가 800이 나왔다.',text:'동아리 홍보 릴스를 처음 만들어봤다. 편집 앱 쓰는 법을 유튜브로 배웠고 조회수가 800이 나왔다.',photo:null,audio:null}],
