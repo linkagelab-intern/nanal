@@ -978,7 +978,6 @@ $('#resetSample').onclick=()=>{if(confirm('예시 데이터로 되돌릴까요? 
 $('#wipe').onclick=()=>{if(confirm('모든 기록을 지울까요? 되돌릴 수 없어요.')){db={name:db.name,avatar:db.avatar,since:db.since,diaries:[],cards:[]};save();renderMy();toast('모두 지웠어요')}};
 
 /* ===== 시작 ===== */
-document.querySelectorAll('.logo').forEach(l=>l.onclick=()=>playSplash());
 // 날짜 고르기 시트 (일기가 있는 날은 기분 캐릭터 표시, 미래는 선택 불가)
 let dpView;
 function openDP(){const d=new Date((draft.date||defaultDate())+'T00:00');dpView=new Date(d.getFullYear(),d.getMonth(),1);renderDP();$('#dpDim').classList.add('on')}
@@ -1044,6 +1043,15 @@ $('#tNext').onclick=()=>{if(tourI<TOUR.length-1)showTour(tourI+1);else{endTour()
 $('#tSkip').onclick=endTour;
 addEventListener('resize',()=>{if(!$('#tour').hidden)placeTour()});
 window.startTour=()=>{go('rec');showTour(0)};
+// 로고 클릭: 방문 기록(스플래시·튜토리얼 본 기록)을 지우고 첫 방문처럼 스플래시 → 튜토리얼 다시 재생. 일기 데이터는 그대로
+let replayT;
+document.querySelectorAll('.logo').forEach(l=>l.onclick=()=>{
+  if($('#splash'))return; // 이미 재생 중
+  try{localStorage.removeItem('nanal-splash-seen');localStorage.removeItem('nanal-tour-seen')}catch(e){}
+  endTour();document.querySelectorAll('.dim.on').forEach(d=>d.classList.remove('on'));
+  playSplash();
+  try{localStorage.setItem('nanal-splash-seen','1');localStorage.setItem('nanal-tour-seen','1')}catch(e){} // 이번 재생으로 다시 '본 것'으로 기록
+  clearTimeout(replayT);replayT=setTimeout(startTour,5900)});
 (function(){const K='nanal-tour-seen';try{if(localStorage.getItem(K))return;localStorage.setItem(K,'1')}catch(e){return}
   setTimeout(startTour,$('#splash')?5900:400)})(); // 첫 방문: 스플래시가 끝난 뒤 시작
 
