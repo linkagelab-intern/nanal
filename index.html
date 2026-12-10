@@ -52,6 +52,7 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 .logo{cursor:pointer;display:block;width:92px;height:auto;margin:-2px 0 22px;flex:none;user-select:none;-webkit-user-drag:none}
 #rec .logo{position:absolute;left:22px;top:26px;margin:0;z-index:2}
 .logo+.hero{margin-top:0}
+#rec.hasScript .center{top:104px} /* 대본이 날짜와 겹치지 않게 */
 #rec .center{position:absolute;inset:0 0 170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 .recdate{position:absolute;left:22px;top:62px;display:flex;align-items:center;gap:10px;z-index:2}
 .recdate h1{font-size:28px;font-weight:800;letter-spacing:-.5px}
@@ -100,6 +101,38 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 .recinfo{position:relative}
 /* 로딩은 문구 아래에 띄워서, 나타나도 캐릭터 위치가 바뀌지 않게 */
 #recLoader{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:18px}
+.hintchip{display:block;margin:12px auto 0;font-size:13px;font-weight:700;color:var(--gold);background:var(--yellow-soft);border-radius:16px;padding:7px 13px}
+.bigmic.live~.recinfo .hintchip,#rec.recording .hintchip{display:none}
+/* 읽어볼 예시 대본 */
+.script{width:calc(100% - 44px);max-width:360px;background:#fff;border:1.5px solid var(--yellow);border-radius:18px;padding:12px 14px 12px;box-shadow:0 4px 14px rgba(184,144,42,.1);animation:scIn .3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes scIn{from{opacity:0;transform:translateY(-8px) scale(.97)}}
+.sc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.sc-tag{font-size:11px;font-weight:700;color:var(--gold);background:var(--yellow-soft);border-radius:10px;padding:3px 9px}
+.sc-top button{width:26px;height:26px;display:grid;place-items:center;color:var(--sub)}
+.sc-top svg,.t-tip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.script p{font-size:14.5px;line-height:1.65;color:var(--ink)}
+.sc-btns{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
+.sc-btns button{font-size:12px;font-weight:700;color:var(--gold);padding:5px 10px;border-radius:12px;background:var(--yellow-soft)}
+/* 말할 거리 추천 시트 */
+.exlist{display:flex;flex-direction:column;gap:10px;margin:18px 0;max-height:52vh;overflow-y:auto}
+.exitem{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;transition:border-color .15s}
+.exitem:active{border-color:var(--yellow)}
+.exitem .sc-tag{display:inline-block;margin-bottom:6px}
+.exitem p{font-size:13.5px;line-height:1.55;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.exitem small{display:block;margin-top:6px;font-size:12px;font-weight:700;color:var(--gold)}
+/* 튜토리얼: 어두운 오버레이 + 대상 하이라이트 */
+.tour{position:absolute;inset:0;z-index:80}
+.t-hole{position:absolute;border-radius:50%;box-shadow:0 0 0 9999px rgba(0,0,0,.62);transition:all .35s cubic-bezier(.32,.72,0,1);pointer-events:none}
+.t-hole::after{content:'';position:absolute;inset:-6px;border-radius:inherit;border:2px solid rgba(255,255,255,.7);animation:tRing 1.6s ease-out infinite}
+@keyframes tRing{from{opacity:1;transform:scale(.96)}to{opacity:0;transform:scale(1.12)}}
+.t-tip{position:absolute;left:20px;right:20px;background:var(--bg);border-radius:20px;padding:18px 18px 14px;box-shadow:0 10px 30px rgba(0,0,0,.2);transition:top .35s cubic-bezier(.32,.72,0,1),opacity .2s}
+.t-step{font-size:12px;font-weight:700;color:var(--gold);margin-bottom:6px}
+.t-tip h3{font-size:17px;font-weight:800;margin-bottom:6px;letter-spacing:-.3px}
+.t-tip>p:not(.t-step){font-size:14px;line-height:1.6;color:#555}
+.t-btns{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+#tSkip{font-size:13px;color:var(--sub);padding:8px 4px}
+#tNext{height:42px;padding:0 20px;border-radius:14px;font-weight:700;font-size:15px}
+@media (prefers-reduced-motion:reduce){.t-hole,.t-tip{transition:none}.t-hole::after,.script{animation:none}}
 .recstate{font-size:15px;color:var(--sub);text-align:center;line-height:1.5}
 [hidden]{display:none!important}
 .composer{position:absolute;left:16px;right:16px;bottom:100px;background:var(--white);border:1px solid var(--line);border-radius:26px;transition:border-color .2s}
@@ -395,6 +428,11 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
     <img class="logo" src="img/logo.svg" alt="NANAL">
     <div class="recdate"><button class="rdpick" id="recPick" aria-label="일기 날짜 고르기"><h1 id="recDate"></h1><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><button id="recToday" hidden>오늘로</button></div>
     <div class="center">
+      <div class="script" id="script" hidden>
+        <div class="sc-top"><span class="sc-tag" id="scTag"></span><button id="scClose" aria-label="대본 닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <p id="scText"></p>
+        <div class="sc-btns"><button id="scOther">다른 예시</button><button id="scType">글로 바로 넣기</button></div>
+      </div>
       <button class="bigmic" id="bigMic" aria-label="녹음 시작">
         <svg class="buddy" viewBox="0 0 100 100" aria-hidden="true"><g class="head"><circle cx="50" cy="50" r="50" fill="#29A6DC"/>
           <g class="shut"><path d="M27 40q10 8 20 0M53 40q10 8 20 0" fill="none" stroke="#1D78A3" stroke-width="3.2" stroke-linecap="round"/></g>
@@ -403,6 +441,7 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
       </button>
       <div class="recinfo">
         <p class="recstate" id="recState"></p>
+        <button class="hintchip" id="hintChip">💬 뭐라고 말할지 모르겠다면?</button>
         <div class="floader sm" id="recLoader" hidden></div>
       </div>
     </div>
@@ -477,6 +516,7 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
     <p class="setlabel">설정</p>
     <div class="row">이름<input id="nameIn" maxlength="10"></div>
     <div class="row">알림 시간<span class="small">앱 버전에서 제공</span></div>
+    <button class="row" style="width:100%" id="replayTour">사용 방법 다시 보기<span>›</span></button>
     <button class="row" style="width:100%" id="resetSample">예시 데이터로 되돌리기<span>›</span></button>
     <button class="row" style="width:100%;color:#d55" id="wipe">모든 데이터 지우기<span>›</span></button>
     <p class="small" style="margin-top:16px;line-height:1.6">기록은 이 기기(브라우저)에만 저장돼요. 음성은 글로 바꾸고 정리하기 위해서만 AI 서비스로 보내져요.</p>
@@ -515,6 +555,27 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
       <div class="moods" id="moods"></div>
       <div class="datepick">일기 날짜<input type="date" id="dateIn"></div>
       <div class="btns"><button class="b-ghost" id="backEdit">다시 고치기</button><button class="b-main" id="confirm" disabled>전송</button></div>
+    </div>
+  </div>
+
+  <!-- 첫 방문 튜토리얼 -->
+  <div class="tour" id="tour" hidden>
+    <div class="t-hole" id="tHole"></div>
+    <div class="t-tip" id="tTip">
+      <p class="t-step" id="tStep"></p>
+      <h3 id="tTitle"></h3>
+      <p id="tBody"></p>
+      <div class="t-btns"><button id="tSkip">건너뛰기</button><button class="b-main" id="tNext">다음</button></div>
+    </div>
+  </div>
+
+  <!-- 말할 거리 추천 -->
+  <div class="dim" id="exDim">
+    <div class="modal">
+      <h2>이렇게 말해보세요</h2>
+      <p class="small">경험이 담긴 이야기일수록 경험 카드가 잘 만들어져요.<br>하나 골라서 소리 내어 읽어보세요.</p>
+      <div class="exlist" id="exList"></div>
+      <div class="btns"><button class="b-ghost" id="exClose">내 이야기로 할게요</button></div>
     </div>
   </div>
 
@@ -621,7 +682,7 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 // 로딩 캐릭터 다섯 (빨강·주황·노랑·초록·파랑)
 document.querySelectorAll('.floader').forEach(el=>el.innerHTML=['angry','tired','calm','happy','listen'].map(k=>`<span class="fl">${face(k)}</span>`).join(''));
 function setRecUI(on){$('#recLoader').hidden=!on;
-  recording=on;$('#bigMic').classList.toggle('live',on);$('#bigMic').setAttribute('aria-label',on?'녹음 끝내기':'녹음 시작');
+  recording=on;$('#rec').classList.toggle('recording',on);$('#bigMic').classList.toggle('live',on);$('#bigMic').setAttribute('aria-label',on?'녹음 끝내기':'녹음 시작');
   $('#recState').innerHTML=on?'듣고 있어요…<br>다 말했으면 버튼을 한 번 더 눌러주세요.':idleText();
 }
 async function toggleRec(){
@@ -684,7 +745,7 @@ $('#confirm').onclick=async()=>{
   if(draft.audio)audioMem[id]=draft.audio;
   ai.cards.forEach((c,i)=>db.cards.push({id:id+'c'+i,diaryId:id,...c}));
   save();$('#loading').classList.remove('on');
-  $('#txt').value='';autoGrow();draft={photo:null,audio:null,date:null};showThumb(false);renderRecDate();
+  $('#txt').value='';autoGrow();draft={photo:null,audio:null,date:null};showThumb(false);renderRecDate();hideScript();
   toast(ai.cards.length?`그림일기 저장! 경험 카드 ${ai.cards.length}장이 생겼어요`:'그림일기가 저장됐어요');
   go('cal');openDiary(id);
 };
@@ -912,6 +973,7 @@ function renderMoodStat(){
     `${m+1}월에는 <b>'${MOODS[i].l}'</b>인 날이 가장 많았어요. (${n}일 중 ${top}일)`;
 }
 $('#nameIn').onchange=e=>{db.name=e.target.value.trim()||'나';save();names()};
+$('#replayTour').onclick=()=>startTour();
 $('#resetSample').onclick=()=>{if(confirm('예시 데이터로 되돌릴까요? 지금 기록은 사라져요.')){db=sample();save();renderMy();toast('되돌렸어요')}};
 $('#wipe').onclick=()=>{if(confirm('모든 기록을 지울까요? 되돌릴 수 없어요.')){db={name:db.name,avatar:db.avatar,since:db.since,diaries:[],cards:[]};save();renderMy();toast('모두 지웠어요')}};
 
@@ -939,6 +1001,51 @@ $('#dpDim').onclick=e=>{if(e.target.id==='dpDim')$('#dpDim').classList.remove('o
 $('#recToday').onclick=()=>{draft.date=null;renderRecDate()};
 $('#dateIn').onchange=e=>{draft.date=e.target.value||null;renderRecDate()};
 renderRecDate();names();
+
+/* ===== 말할 거리 추천 + 첫 방문 튜토리얼 ===== */
+// 심사·체험용 예시 발화: 상황 → 내가 한 행동 → 결과가 드러나게 (경험 카드가 잘 나오는 형태)
+const EXAMPLES=[
+  {tag:'팀 프로젝트',text:'오늘 팀플 회의를 했는데 다들 의견이 달라서 한 시간 넘게 진척이 없었어. 그래서 내가 나온 의견들을 장단점 표로 정리해서 보여줬더니 금방 방향이 정해졌어. 덕분에 발표 준비 역할 분담까지 오늘 다 끝냈어.'},
+  {tag:'아르바이트',text:'카페 알바하는데 점심시간마다 주문이 밀려서 손님들이 오래 기다렸거든. 사장님께 자주 나가는 메뉴 재료를 미리 소분해 두자고 제안했어. 오늘 해봤는데 대기 시간이 확 줄어서 사장님이 앞으로도 이렇게 하자고 하셨어.'},
+  {tag:'동아리',text:'동아리에서 처음으로 신입 모집 홍보를 맡았어. 작년에는 지원자가 열 명 정도였다고 해서, 이번엔 활동 영상을 짧은 릴스로 만들어서 올렸어. 마감해 보니까 지원자가 스물다섯 명이나 와서 진짜 뿌듯했어.'},
+  {tag:'실패와 배움',text:'오늘 공모전 결과가 나왔는데 아쉽게 떨어졌어. 심사평을 읽어보니까 아이디어는 좋은데 실현 방법이 구체적이지 않다는 말이 있었어. 다음엔 실제 사용자 인터뷰를 먼저 해서 근거를 채워보려고 해.'}
+];
+let exIdx=-1;
+function renderEx(){$('#exList').innerHTML=EXAMPLES.map((e,i)=>`<button class="exitem" data-i="${i}"><span class="sc-tag">${e.tag}</span><p>${esc(e.text)}</p><small>이걸로 말해볼게요 ›</small></button>`).join('')}
+function openEx(){renderEx();$('#exDim').classList.add('on')}
+function showScript(i){exIdx=i;const e=EXAMPLES[i];$('#scTag').textContent=e.tag+' 예시 · 소리 내어 읽어보세요';$('#scText').textContent=e.text;
+  const sc=$('#script');sc.hidden=false;$('#rec').classList.add('hasScript');sc.style.animation='none';void sc.offsetWidth;sc.style.animation=''}
+function hideScript(){$('#script').hidden=true;$('#rec').classList.remove('hasScript');exIdx=-1}
+$('#hintChip').onclick=openEx;
+$('#exClose').onclick=()=>$('#exDim').classList.remove('on');
+$('#exDim').onclick=e=>{if(e.target.id==='exDim')$('#exDim').classList.remove('on')};
+$('#exList').onclick=e=>{const b=e.target.closest('.exitem');if(!b)return;showScript(+b.dataset.i);$('#exDim').classList.remove('on');
+  toast('파란 나날을 누르고 읽어보세요')};
+$('#scClose').onclick=hideScript;
+$('#scOther').onclick=()=>showScript((exIdx+1)%EXAMPLES.length);
+$('#scType').onclick=()=>{$('#txt').value=EXAMPLES[exIdx].text;autoGrow();hideScript();$('#txt').focus();toast('오른쪽 ↑ 버튼을 누르면 일기가 만들어져요')};
+
+// 튜토리얼: 녹음 버튼 → 글 입력창 → 말할 거리 추천
+const TOUR=[
+  {el:'#bigMic',title:'파란 나날을 누르고 하루를 들려주세요',body:'편하게 말하면 나날이 그림일기로 정리하고, 그 안의 경험은 <b>STAR 경험 카드</b>로 만들어 드려요.'},
+  {el:'.composer',title:'말하기 어렵다면 글로 써도 돼요',body:'사진을 함께 올리면 그림일기에 들어가요. 다 쓰면 오른쪽 ↑ 버튼을 눌러주세요.'},
+  {el:'#hintChip',title:'무슨 말을 할지 모르겠다면?',body:'팀플, 알바, 동아리처럼 <b>내가 한 행동과 결과</b>가 담긴 예시를 골라 그대로 읽어보세요.',last:'예시 보기'}
+];
+let tourI=0;
+function placeTour(){const t=TOUR[tourI],app=$('#app').getBoundingClientRect(),r=$(t.el).getBoundingClientRect(),pad=t.el==='#bigMic'?14:8;
+  const h=$('#tHole'),round=t.el==='#bigMic';
+  Object.assign(h.style,{left:r.left-app.left-pad+'px',top:r.top-app.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px',borderRadius:round?'50%':'30px'});
+  const tip=$('#tTip'),below=r.bottom-app.top+pad+16,th=tip.offsetHeight;
+  tip.style.top=(below+th<app.height-20?below:r.top-app.top-pad-16-th)+'px'}
+function showTour(i){tourI=i;const t=TOUR[i];$('#tStep').textContent=`${i+1} / ${TOUR.length}`;$('#tTitle').textContent=t.title;$('#tBody').innerHTML=t.body;
+  $('#tNext').textContent=t.last||'다음';$('#tour').hidden=false;placeTour()}
+function endTour(){$('#tour').hidden=true}
+$('#tNext').onclick=()=>{if(tourI<TOUR.length-1)showTour(tourI+1);else{endTour();openEx()}};
+$('#tSkip').onclick=endTour;
+addEventListener('resize',()=>{if(!$('#tour').hidden)placeTour()});
+window.startTour=()=>{go('rec');showTour(0)};
+(function(){const K='nanal-tour-seen';try{if(localStorage.getItem(K))return;localStorage.setItem(K,'1')}catch(e){return}
+  setTimeout(startTour,$('#splash')?5900:400)})(); // 첫 방문: 스플래시가 끝난 뒤 시작
 
 /* ===== 바텀시트: 아래로 끌어서 닫기 ===== */
 document.querySelectorAll('.dim .modal').forEach(m=>{
