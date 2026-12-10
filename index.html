@@ -55,7 +55,27 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 #rec .center{position:absolute;inset:0 0 170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 .recdate{position:absolute;left:22px;top:62px;display:flex;align-items:center;gap:10px;z-index:2}
 .recdate h1{font-size:28px;font-weight:800;letter-spacing:-.5px}
-.recdate button{font-size:12px;font-weight:700;color:var(--gold);background:var(--yellow-soft);border-radius:14px;padding:6px 11px}
+.rdpick{display:flex;align-items:center;gap:4px;color:var(--ink)}
+.rdpick h1{line-height:1;margin:0}
+.rdpick svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--gold);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+/* 날짜 고르기 시트 */
+.dp h2{margin-bottom:0}
+.dphead{display:flex;align-items:center;justify-content:space-between;margin:2px 0 16px}
+.dphead b{font-size:19px;font-weight:800}
+.dphead button{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--gold);background:var(--yellow-soft)}
+.dphead button:disabled{opacity:.35}
+.dphead svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.dpweek,.dpdays{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.dpweek{font-size:12px;color:var(--sub);margin-bottom:6px}
+.dpweek span:first-child{color:#D9674A}
+.dpdays{gap:4px;margin-bottom:18px}
+.dpd{height:48px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:7px;gap:3px;font-size:14px;font-weight:700;color:var(--ink);border:2px solid transparent;transition:background .15s}
+.dpd .face{width:16px}
+.dpd.today{border-color:var(--yellow)}
+.dpd.on{background:var(--yellow)}
+.dpd:disabled{color:var(--mute)}
+.dpd:not(:disabled):not(.on):active{background:var(--yellow-soft)}
+#recToday{font-size:12px;font-weight:700;color:var(--gold);background:var(--yellow-soft);border-radius:14px;padding:6px 11px}
 .bigmic{position:relative;width:120px;height:120px;border-radius:50%;box-shadow:0 0 0 7px rgba(41,166,220,.25);transition:transform .2s}
 .bigmic:active{transform:scale(.95)}
 .bigmic.live{animation:pulse 1.6s infinite}
@@ -373,7 +393,7 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
   <!-- 녹음 -->
   <section class="screen on" id="rec">
     <img class="logo" src="img/logo.svg" alt="NANAL">
-    <div class="recdate"><h1 id="recDate"></h1><button id="recToday" hidden>오늘로</button></div>
+    <div class="recdate"><button class="rdpick" id="recPick" aria-label="일기 날짜 고르기"><h1 id="recDate"></h1><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><button id="recToday" hidden>오늘로</button></div>
     <div class="center">
       <button class="bigmic" id="bigMic" aria-label="녹음 시작">
         <svg class="buddy" viewBox="0 0 100 100" aria-hidden="true"><g class="head"><circle cx="50" cy="50" r="50" fill="#29A6DC"/>
@@ -495,6 +515,20 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
       <div class="moods" id="moods"></div>
       <div class="datepick">일기 날짜<input type="date" id="dateIn"></div>
       <div class="btns"><button class="b-ghost" id="backEdit">다시 고치기</button><button class="b-main" id="confirm" disabled>전송</button></div>
+    </div>
+  </div>
+
+  <!-- 일기 날짜 고르기 -->
+  <div class="dim" id="dpDim">
+    <div class="modal dp">
+      <div class="dphead">
+        <button id="dpPrev" aria-label="이전 달"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <b id="dpTitle"></b>
+        <button id="dpNext" aria-label="다음 달"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="dpweek"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+      <div class="dpdays" id="dpDays"></div>
+      <div class="btns"><button class="b-ghost" id="dpToday">오늘</button><button class="b-main" id="dpClose">닫기</button></div>
     </div>
   </div>
 
@@ -883,6 +917,25 @@ $('#wipe').onclick=()=>{if(confirm('모든 기록을 지울까요? 되돌릴 수
 
 /* ===== 시작 ===== */
 document.querySelectorAll('.logo').forEach(l=>l.onclick=()=>playSplash());
+// 날짜 고르기 시트 (일기가 있는 날은 기분 캐릭터 표시, 미래는 선택 불가)
+let dpView;
+function openDP(){const d=new Date((draft.date||defaultDate())+'T00:00');dpView=new Date(d.getFullYear(),d.getMonth(),1);renderDP();$('#dpDim').classList.add('on')}
+function renderDP(){const y=dpView.getFullYear(),m=dpView.getMonth(),today=defaultDate(),sel=draft.date||today;
+  $('#dpTitle').textContent=`${y}년 ${m+1}월`;
+  $('#dpNext').disabled=ymd(new Date(y,m+1,1))>today;
+  const first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();let h='<span></span>'.repeat(first);
+  for(let i=1;i<=n;i++){const ds=ymd(new Date(y,m,i)),di=db.diaries.find(x=>x.date===ds);
+    h+=`<button class="dpd${ds===today?' today':''}${ds===sel?' on':''}" data-d="${ds}"${ds>today?' disabled':''}>${i}${di?face(di.mood):''}</button>`}
+  $('#dpDays').innerHTML=h}
+function pickDate(v){draft.date=v!==defaultDate()?v:null;renderRecDate();$('#dpDim').classList.remove('on');
+  if(db.diaries.some(d=>d.date===v))toast('이 날은 이미 일기가 있어요. 새로 쓰면 기존 일기를 대신해요')}
+$('#recPick').onclick=openDP;
+$('#dpPrev').onclick=()=>{dpView.setMonth(dpView.getMonth()-1);renderDP()};
+$('#dpNext').onclick=()=>{dpView.setMonth(dpView.getMonth()+1);renderDP()};
+$('#dpDays').onclick=e=>{const b=e.target.closest('.dpd');if(b&&!b.disabled)pickDate(b.dataset.d)};
+$('#dpToday').onclick=()=>pickDate(defaultDate());
+$('#dpClose').onclick=()=>$('#dpDim').classList.remove('on');
+$('#dpDim').onclick=e=>{if(e.target.id==='dpDim')$('#dpDim').classList.remove('on')};
 $('#recToday').onclick=()=>{draft.date=null;renderRecDate()};
 $('#dateIn').onchange=e=>{draft.date=e.target.value||null;renderRecDate()};
 renderRecDate();names();
