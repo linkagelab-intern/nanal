@@ -49,27 +49,35 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 .tab svg{width:24px;height:24px;fill:currentColor}
 
 /* 녹음 탭 */
-.logo{display:block;width:92px;height:auto;margin:-2px 0 22px;flex:none;user-select:none;-webkit-user-drag:none}
+.logo{cursor:pointer;display:block;width:92px;height:auto;margin:-2px 0 22px;flex:none;user-select:none;-webkit-user-drag:none}
 #rec .logo{position:absolute;left:22px;top:26px;margin:0;z-index:2}
 .logo+.hero{margin-top:0}
 #rec .center{position:absolute;inset:0 0 170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
-.bigmic{width:148px;height:148px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;box-shadow:0 0 0 14px var(--yellow-soft);transition:.2s}
-.bigmic{position:relative}
-.bigmic .mic{width:58px;fill:var(--gold);transition:opacity .25s,transform .25s}
-.bigmic.live{animation:pulse 1.6s infinite;background:#DDF1FA}
-.bigmic.live .mic{opacity:0;transform:scale(.6)}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(41,166,220,.45)}100%{box-shadow:0 0 0 34px rgba(41,166,220,0)}}
+.recdate{position:absolute;left:22px;top:62px;font-size:28px;font-weight:800;letter-spacing:-.5px;z-index:2}
+.bigmic{position:relative;width:120px;height:120px;border-radius:50%;box-shadow:0 0 0 7px rgba(41,166,220,.25);transition:transform .2s}
+.bigmic:active{transform:scale(.95)}
+.bigmic.live{animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 7px rgba(41,166,220,.4)}100%{box-shadow:0 0 0 34px rgba(41,166,220,0)}}
 /* 녹음 중: 경청하는 캐릭터 (끄덕 + 깜빡) */
-.buddy{position:absolute;inset:0;overflow:visible;width:100%;height:100%;opacity:0;transform:scale(.6);transition:opacity .3s,transform .4s cubic-bezier(.34,1.56,.64,1)}
-.bigmic.live .buddy{opacity:1;transform:scale(1)}
-.buddy .head,.buddy .eyes,.buddy .eye{transform-box:fill-box;transform-origin:center}
+.buddy{position:absolute;inset:0;overflow:visible;width:100%;height:100%}
+.buddy .head,.buddy .eyes,.buddy .eye,.buddy .shut,.buddy .open{transform-box:fill-box;transform-origin:center}
+/* 대기: 눈 감음 → 누르면 눈을 뜨며 녹음 시작 */
+.buddy .shut{transition:opacity .12s,transform .18s}
+.buddy .open{transform:scaleY(.05);opacity:0;transition:transform .28s cubic-bezier(.34,1.56,.64,1) .06s,opacity .1s .06s}
+.bigmic.live .buddy .shut{opacity:0;transform:scaleY(.4)}
+.bigmic.live .buddy .open{transform:scaleY(1);opacity:1}
+.bigmic:not(.live) .buddy .head{animation:breathe 3.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025,.975)}}
 .bigmic.live .buddy .head{animation:nodHead 2.6s ease-in-out infinite}
 .bigmic.live .buddy .eyes{animation:nodEyes 2.6s ease-in-out infinite}
 .bigmic.live .buddy .eye{animation:blink 3.8s infinite}
 @keyframes nodHead{0%,45%,100%{transform:translateY(0) scaleY(1)}12%,32%{transform:translateY(3px) scaleY(.97)}22%{transform:translateY(0) scaleY(1)}}
 @keyframes nodEyes{0%,45%,100%{transform:translateY(0)}12%,32%{transform:translateY(6px)}22%{transform:translateY(0)}}
 @keyframes blink{0%,60%,66%,100%{transform:scaleY(1)}63%{transform:scaleY(.08)}}
-@media (prefers-reduced-motion:reduce){.bigmic.live,.bigmic.live .buddy *{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.bigmic,.bigmic .buddy *{animation:none!important}}
+.recinfo{position:relative}
+/* 로딩은 문구 아래에 띄워서, 나타나도 캐릭터 위치가 바뀌지 않게 */
+#recLoader{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:18px}
 .recstate{font-size:15px;color:var(--sub);text-align:center;line-height:1.5}
 [hidden]{display:none!important}
 .composer{position:absolute;left:16px;right:16px;bottom:100px;background:var(--white);border:1px solid var(--line);border-radius:26px;transition:border-color .2s}
@@ -216,7 +224,15 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 .row{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:14px;padding:16px;margin-bottom:10px;font-size:15px}
 .row input{border:none;text-align:right;font:inherit;outline:none;width:140px}
 .prof{display:flex;align-items:center;gap:16px;margin:10px 0 10px}
-.prof .av{width:72px;height:72px;flex:none;border-radius:50%;box-shadow:0 0 0 6px var(--yellow-soft)}
+.prof .av{position:relative;width:72px;height:72px;flex:none;border-radius:50%;box-shadow:0 0 0 6px var(--yellow-soft)}
+.prof .av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.prof .av::after{content:'';position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23B8902A' d='M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z'/%3E%3C/svg%3E") center/13px no-repeat;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.avopts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 14px}
+.avopt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0;border-radius:16px;border:2px solid transparent}
+.avopt .face,.avopt img{width:46px;height:46px;border-radius:50%;object-fit:cover}
+.avopt .plus{width:46px;height:46px;border-radius:50%;background:var(--yellow-soft);color:var(--gold);display:grid;place-items:center;font-size:26px}
+.avopt small{font-size:11px;color:var(--sub)}
+.avopt.on{background:var(--yellow-soft);border-color:var(--yellow)}
 .prof h1{font-size:21px;margin:0 0 6px}
 .prof p{font-size:14px;color:var(--sub)}
 .prof p b{color:var(--gold)}
@@ -340,26 +356,33 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
     </div>
   </div>
   <script>
-  (function(){var el=document.getElementById('splash'),K='nanal-splash-seen',seen=true;
+  (function(){var el=document.getElementById('splash'),tpl=el.cloneNode(true),K='nanal-splash-seen',seen=true,cur=null;
+    // 스플래시 재생: 5.45초 애니메이션 후 흐려지며 사라짐 (로고 클릭 시 다시 재생)
+    function run(s){cur=s;setTimeout(function(){s.classList.add('out');setTimeout(function(){s.remove();if(cur===s)cur=null},400)},5450)}
+    window.playSplash=function(){if(cur)return;var s=tpl.cloneNode(true),n=s.querySelector('.uname');
+      if(n&&typeof db!=='undefined'&&db.name)n.textContent=db.name;
+      document.getElementById('app').prepend(s);run(s)};
     try{seen=!!localStorage.getItem(K);if(!seen)localStorage.setItem(K,'1')}catch(e){}
     if(seen){el.remove();return}
-    setTimeout(function(){el.classList.add('out');setTimeout(function(){el.remove()},400)},5450);
+    run(el);
   })();
   </script>
 
   <!-- 녹음 -->
   <section class="screen on" id="rec">
     <img class="logo" src="img/logo.svg" alt="NANAL">
+    <h1 class="recdate" id="recDate"></h1>
     <div class="center">
-      <p class="small" id="recDate"></p>
-      <button class="bigmic" id="bigMic" aria-label="녹음">
+      <button class="bigmic" id="bigMic" aria-label="녹음 시작">
         <svg class="buddy" viewBox="0 0 100 100" aria-hidden="true"><g class="head"><circle cx="50" cy="50" r="50" fill="#29A6DC"/>
-          <g class="eyes"><g class="eye"><circle cx="37" cy="40" r="13" fill="#fff"/><circle cx="37" cy="40.5" r="7.5" fill="#2B2B2B"/></g>
-          <g class="eye"><circle cx="63" cy="40" r="13" fill="#fff"/><circle cx="63" cy="40.5" r="7.5" fill="#2B2B2B"/></g></g></g></svg>
-        <svg class="mic" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+          <g class="shut"><path d="M27 40q10 8 20 0M53 40q10 8 20 0" fill="none" stroke="#1D78A3" stroke-width="3.2" stroke-linecap="round"/></g>
+          <g class="open"><g class="eyes"><g class="eye"><circle cx="37" cy="40" r="13" fill="#fff"/><circle cx="37" cy="40.5" r="7.5" fill="#2B2B2B"/></g>
+          <g class="eye"><circle cx="63" cy="40" r="13" fill="#fff"/><circle cx="63" cy="40.5" r="7.5" fill="#2B2B2B"/></g></g></g></g></svg>
       </button>
-      <div class="floader sm" id="recLoader" hidden></div>
-      <p class="recstate" id="recState"></p>
+      <div class="recinfo">
+        <p class="recstate" id="recState"></p>
+        <div class="floader sm" id="recLoader" hidden></div>
+      </div>
     </div>
     <div class="composer">
     <div class="thumb" id="thumb" hidden><img id="thumbImg" alt="첨부한 사진"><button id="thumbDel" aria-label="사진 삭제"><svg viewBox="0 0 10 10"><path d="M1 1l8 8M9 1l-8 8"/></svg></button></div>
@@ -402,7 +425,7 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
   <section class="screen" id="my">
     <img class="logo" src="img/logo.svg" alt="NANAL">
     <div class="prof">
-      <div class="av" id="myAv"></div>
+      <button class="av" id="myAv" aria-label="프로필 이미지 바꾸기"></button>
       <div><h1><span class="uname"></span>님의 성장 기록</h1><p>나날과 함께한 지 <b id="myDays">1</b>일째</p></div>
     </div>
     <p class="small" style="margin:0 0 22px">오늘의 작은 경험이 내일의 커리어가 돼요.</p>
@@ -473,6 +496,17 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
     </div>
   </div>
 
+  <!-- 프로필 이미지 -->
+  <div class="dim" id="avDim">
+    <div class="modal">
+      <h2>프로필 이미지</h2>
+      <p class="small">기분 캐릭터나 사진으로 바꿀 수 있어요.</p>
+      <div class="avopts" id="avOpts"></div>
+      <input type="file" accept="image/*" id="avIn" hidden>
+      <div class="btns"><button class="b-main" id="avClose">닫기</button></div>
+    </div>
+  </div>
+
   <!-- 경험 카드 (STAR) -->
   <div class="dim" id="cardDim"><div class="modal cpop" id="cardPop"></div></div>
 
@@ -536,7 +570,7 @@ function go(t){
   ({cal:renderCal,exp:renderExp,my:renderMy})[t]?.();
 }
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{if(b.dataset.t==='exp')curType=null;go(b.dataset.t)});
-const idleText=()=>`${esc(db.name||'나')}님, 오늘 하루를 편하게 들려주세요.<br>그 안의 경험은 나날이 대신 정리해 드려요.`;
+const idleText=()=>`나날이 ${esc(db.name||'나')}님의 이야기를 기다리고 있어요!<br>파란색 나날을 클릭하여 녹음해주세요`;
 function names(){if(!recording)$('#recState').innerHTML=idleText();document.querySelectorAll('.uname').forEach(e=>e.textContent=db.name||'나')}
 const moodOf=k=>MOODS.find(m=>m.k===k)||MOODS[1];
 // 새벽 4시 전이면 전날
@@ -548,7 +582,7 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 // 로딩 캐릭터 다섯 (빨강·주황·노랑·초록·파랑)
 document.querySelectorAll('.floader').forEach(el=>el.innerHTML=['angry','tired','calm','happy','listen'].map(k=>`<span class="fl">${face(k)}</span>`).join(''));
 function setRecUI(on){$('#recLoader').hidden=!on;
-  recording=on;$('#bigMic').classList.toggle('live',on);
+  recording=on;$('#bigMic').classList.toggle('live',on);$('#bigMic').setAttribute('aria-label',on?'녹음 끝내기':'녹음 시작');
   $('#recState').innerHTML=on?'듣고 있어요…<br>다 말했으면 버튼을 한 번 더 눌러주세요.':idleText();
 }
 async function toggleRec(){
@@ -794,8 +828,7 @@ function renderMy(){
   names();$('#nameIn').value=db.name;
   const today=ymd(new Date()),first=[db.since,...db.diaries.map(d=>d.date)].filter(Boolean).sort()[0]||today;
   $('#myDays').textContent=Math.max(1,Math.round((new Date(today)-new Date(first))/864e5)+1);
-  const last=[...db.diaries].sort((a,b)=>a.date<b.date?1:-1)[0];
-  $('#myAv').innerHTML=face(last?last.mood:'happy');
+  renderAv();
   // 경험 카드가 하나라도 나온 일기 = 커리어 기록
   const career=new Set(db.cards.map(c=>c.diaryId)),nC=db.diaries.filter(d=>career.has(d.id)).length;
   $('#stAll').textContent=db.diaries.length;$('#stCareer').textContent=nC;$('#stDaily').textContent=db.diaries.length-nC;
@@ -806,6 +839,27 @@ function renderMy(){
   $('#stCard').textContent=`카드 ${db.cards.length}장`;
   $('#bars').innerHTML=TYPES.map((t,i)=>`<div>${t}</div><div class="tr"><i style="width:${cnt[i]/max*100}%"></i></div><span class="${cnt[i]?'':'z'}">${cnt[i]}</span>`).join('');
 }
+// 프로필 이미지: db.avatar 없으면 기본값(최근 일기 기분), {k:기분} 또는 {photo:dataURL}
+function autoMood(){const last=[...db.diaries].sort((a,b)=>a.date<b.date?1:-1)[0];return last?last.mood:'happy'}
+function renderAv(){const a=db.avatar;
+  $('#myAv').innerHTML=a&&a.photo?`<img src="${a.photo}" alt="">`:face(a&&a.k||autoMood())}
+function renderAvOpts(){const a=db.avatar,sel=k=>(!a&&k==='auto')||(a&&a.k===k)||(a&&a.photo&&k==='photo')?' on':'';
+  $('#avOpts').innerHTML=`<button class="avopt${sel('auto')}" data-k="auto">${face(autoMood())}<small>최근 기분 (기본)</small></button>`
+    +[...MOODS,{k:'listen',l:'나날'}].map(m=>`<button class="avopt${sel(m.k)}" data-k="${m.k}">${face(m.k)}<small>${m.l}</small></button>`).join('')
+    +(a&&a.photo?`<button class="avopt on" data-k="photo"><img src="${a.photo}" alt=""><small>내 사진</small></button>`:'')
+    +`<button class="avopt" data-k="upload"><span class="plus">+</span><small>${a&&a.photo?'다른 사진':'사진 올리기'}</small></button>`}
+$('#myAv').onclick=()=>{renderAvOpts();$('#avDim').classList.add('on')};
+$('#avClose').onclick=()=>$('#avDim').classList.remove('on');
+$('#avDim').onclick=e=>{if(e.target.id==='avDim')$('#avDim').classList.remove('on')};
+$('#avOpts').onclick=e=>{const b=e.target.closest('.avopt');if(!b)return;const k=b.dataset.k;
+  if(k==='upload'){$('#avIn').click();return}if(k==='photo')return;
+  db.avatar=k==='auto'?null:{k};save();renderAv();renderAvOpts()};
+$('#avIn').onchange=e=>{const f=e.target.files[0];if(!f)return;
+  const img=new Image();img.onload=()=>{ // 가운데를 정사각형으로 잘라 240px로 저장
+    const n=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=240;
+    c.getContext('2d').drawImage(img,(img.width-n)/2,(img.height-n)/2,n,n,0,0,240,240);URL.revokeObjectURL(img.src);
+    db.avatar={photo:c.toDataURL('image/jpeg',.85)};save();renderAv();renderAvOpts();toast('프로필 사진을 바꿨어요')};
+  img.src=URL.createObjectURL(f);e.target.value=''};
 function renderMoodStat(){
   const y=moodView.getFullYear(),m=moodView.getMonth(),key=`${y}-${String(m+1).padStart(2,'0')}`;
   $('#mTitle').textContent=`${y}.${String(m+1).padStart(2,'0')}`;
@@ -820,10 +874,11 @@ function renderMoodStat(){
 }
 $('#nameIn').onchange=e=>{db.name=e.target.value.trim()||'나';save();names()};
 $('#resetSample').onclick=()=>{if(confirm('예시 데이터로 되돌릴까요? 지금 기록은 사라져요.')){db=sample();save();renderMy();toast('되돌렸어요')}};
-$('#wipe').onclick=()=>{if(confirm('모든 기록을 지울까요? 되돌릴 수 없어요.')){db={name:db.name,since:db.since,diaries:[],cards:[]};save();renderMy();toast('모두 지웠어요')}};
+$('#wipe').onclick=()=>{if(confirm('모든 기록을 지울까요? 되돌릴 수 없어요.')){db={name:db.name,avatar:db.avatar,since:db.since,diaries:[],cards:[]};save();renderMy();toast('모두 지웠어요')}};
 
 /* ===== 시작 ===== */
-(function(){const d=new Date();$('#recDate').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${DAYS[d.getDay()]}요일`;names()})();
+document.querySelectorAll('.logo').forEach(l=>l.onclick=()=>playSplash());
+(function(){const d=new Date();$('#recDate').textContent=`${d.getMonth()+1}월 ${d.getDate()}일`;names()})();
 
 /* ===== 바텀시트: 아래로 끌어서 닫기 ===== */
 document.querySelectorAll('.dim .modal').forEach(m=>{
