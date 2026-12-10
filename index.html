@@ -53,7 +53,9 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 #rec .logo{position:absolute;left:22px;top:26px;margin:0;z-index:2}
 .logo+.hero{margin-top:0}
 #rec .center{position:absolute;inset:0 0 170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
-.recdate{position:absolute;left:22px;top:62px;font-size:28px;font-weight:800;letter-spacing:-.5px;z-index:2}
+.recdate{position:absolute;left:22px;top:62px;display:flex;align-items:center;gap:10px;z-index:2}
+.recdate h1{font-size:28px;font-weight:800;letter-spacing:-.5px}
+.recdate button{font-size:12px;font-weight:700;color:var(--gold);background:var(--yellow-soft);border-radius:14px;padding:6px 11px}
 .bigmic{position:relative;width:120px;height:120px;border-radius:50%;box-shadow:0 0 0 7px rgba(41,166,220,.25);transition:transform .2s}
 .bigmic:active{transform:scale(.95)}
 .bigmic.live{animation:pulse 1.6s infinite}
@@ -371,7 +373,7 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
   <!-- 녹음 -->
   <section class="screen on" id="rec">
     <img class="logo" src="img/logo.svg" alt="NANAL">
-    <h1 class="recdate" id="recDate"></h1>
+    <div class="recdate"><h1 id="recDate"></h1><button id="recToday" hidden>오늘로</button></div>
     <div class="center">
       <button class="bigmic" id="bigMic" aria-label="녹음 시작">
         <svg class="buddy" viewBox="0 0 100 100" aria-hidden="true"><g class="head"><circle cx="50" cy="50" r="50" fill="#29A6DC"/>
@@ -574,6 +576,9 @@ const idleText=()=>`나날이 ${esc(db.name||'나')}님의 이야기를 기다�
 function names(){if(!recording)$('#recState').innerHTML=idleText();document.querySelectorAll('.uname').forEach(e=>e.textContent=db.name||'나')}
 const moodOf=k=>MOODS.find(m=>m.k===k)||MOODS[1];
 // 새벽 4시 전이면 전날
+// 녹음 화면 날짜: 달력에서 고른 날(draft.date)이 있으면 그 날, 없으면 오늘
+function renderRecDate(){const d=new Date((draft.date||defaultDate())+'T00:00');
+  $('#recDate').textContent=`${d.getMonth()+1}월 ${d.getDate()}일`;$('#recToday').hidden=!draft.date||draft.date===defaultDate()}
 function defaultDate(){const d=new Date();if(d.getHours()<4)d.setDate(d.getDate()-1);return ymd(d)}
 
 /* ===== 녹음 (Web Speech API) ===== */
@@ -645,7 +650,7 @@ $('#confirm').onclick=async()=>{
   if(draft.audio)audioMem[id]=draft.audio;
   ai.cards.forEach((c,i)=>db.cards.push({id:id+'c'+i,diaryId:id,...c}));
   save();$('#loading').classList.remove('on');
-  $('#txt').value='';autoGrow();draft={photo:null,audio:null,date:null};showThumb(false);
+  $('#txt').value='';autoGrow();draft={photo:null,audio:null,date:null};showThumb(false);renderRecDate();
   toast(ai.cards.length?`그림일기 저장! 경험 카드 ${ai.cards.length}장이 생겼어요`:'그림일기가 저장됐어요');
   go('cal');openDiary(id);
 };
@@ -688,7 +693,7 @@ function renderCal(){
   $('#days').innerHTML=h;
 }
 $('#days').onclick=e=>{const b=e.target.closest('.day');if(!b)return;const di=db.diaries.find(x=>x.date===b.dataset.d);
-  if(di)openDiary(di.id);else{draft.date=b.dataset.d;go('rec');toast(`${b.dataset.d.slice(5).replace('-','월 ')}일 일기를 써볼까요?`)}};
+  if(di)openDiary(di.id);else{draft.date=b.dataset.d;renderRecDate();go('rec');toast(`${b.dataset.d.slice(5).replace('-','월 ')}일 일기를 써볼까요?`)}};
 
 /* ===== 그림일기 ===== */
 let cur=null;const DAYS='일월화수목금토';
@@ -878,7 +883,9 @@ $('#wipe').onclick=()=>{if(confirm('모든 기록을 지울까요? 되돌릴 수
 
 /* ===== 시작 ===== */
 document.querySelectorAll('.logo').forEach(l=>l.onclick=()=>playSplash());
-(function(){const d=new Date();$('#recDate').textContent=`${d.getMonth()+1}월 ${d.getDate()}일`;names()})();
+$('#recToday').onclick=()=>{draft.date=null;renderRecDate()};
+$('#dateIn').onchange=e=>{draft.date=e.target.value||null;renderRecDate()};
+renderRecDate();names();
 
 /* ===== 바텀시트: 아래로 끌어서 닫기 ===== */
 document.querySelectorAll('.dim .modal').forEach(m=>{
