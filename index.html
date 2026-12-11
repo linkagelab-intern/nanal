@@ -633,7 +633,7 @@ function face(k){const m=moodOf(k),id='f'+(_sv++);let eyes='';
   else if(k==='tired')eyes=lid(35,'15,53 50,51 50,70 15,70')+lid(65,'50,51 85,53 85,70 50,70');
   else eyes=lid(35,'15,47 50,47 50,70 15,70')+lid(65,'50,47 85,47 85,70 50,70');
   return `<svg viewBox="0 0 100 100" class="face"><circle cx="50" cy="50" r="50" fill="${m.c}"/>${eyes}</svg>`}
-const TYPES=['자기계발','소통 및 협업','갈등','리더십','문제 해결','실패 및 극복','성취','AI 활용']; // experience-prompt-v5.md 기준
+const TYPES=['자기계발','소통 및 협업','갈등','리더십','문제 해결','실패 및 극복','성취','AI 활용']; // experience-prompt-v6.md 기준
 const OLD_TYPE={'협업':'소통 및 협업','배움':'자기계발','성과':'성취'};
 const typesOf=c=>c.types?.length?c.types:[c.type];
 const KEY='nanal-v2';

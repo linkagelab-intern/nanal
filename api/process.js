@@ -2,13 +2,13 @@
 // 환경 변수 OPENAI_API_KEY 필요. 키는 이 파일에 직접 쓰지 마세요.
 //
 // 호출 1: 말버릇 정리 + 제목 (이 파일 안의 CLEAN_PROMPT)
-// 호출 2: 경험 분석 — experience-prompt-v5.md 의 "1. 지침", "2. JSON 스키마", "모델"을 그대로 읽어서 씀.
+// 호출 2: 경험 분석 — experience-prompt-v6.md 의 "1. 지침", "2. JSON 스키마", "모델"을 그대로 읽어서 씀.
 //         프롬프트를 고치려면 md 파일만 고치면 됨. (파일 이름을 바꾸면 PROMPT_FILE과 vercel.json도 같이 바꾸기)
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-const PROMPT_FILE = 'experience-prompt-v5.md';
+const PROMPT_FILE = 'experience-prompt-v6.md';
 const CLEAN_MODEL = 'gpt-4o-mini';
 const PASS = 70; // 통과 기준: 유형별 합계(행동+결과+구체성+적합도)가 이 점수 이상일 때만 보여줌 (테스트 후 조정)
 

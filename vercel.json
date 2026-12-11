@@ -1,7 +1,7 @@
 {
   "functions": {
     "api/process.js": {
-      "includeFiles": "experience-prompt-v5.md"
+      "includeFiles": "experience-prompt-v6.md"
     }
   }
 }
