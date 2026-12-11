@@ -209,6 +209,12 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
 .rawbar{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:var(--yellow-soft);border-bottom:1.5px solid var(--line);font-size:12px;color:var(--gold);font-weight:600}
 .rawbar button{font-size:12px;font-weight:700;color:var(--gold);text-decoration:underline}
 .diary.raw .d-body{color:#555}
+.editbar{display:none;position:sticky;bottom:0;z-index:2;gap:8px;padding:12px 0 4px;background:linear-gradient(transparent,var(--bg) 14px)}
+.editing .editbar{display:flex}.editing #moreBtn{visibility:hidden}.editing .dnav{display:none}
+.editbar button{flex:1;height:46px;border-radius:23px;font-size:15px;font-weight:700}
+#editCancel{background:#fff;border:1.5px solid var(--line);color:var(--sub)}
+#editDone{flex:2;background:var(--yellow);color:var(--ink)}
+.editing .d-body{background-color:#fff;border-radius:6px;box-shadow:0 0 0 2px var(--yellow)}
 .d-cards{margin-top:18px}
 .d-cards p{font-size:13px;color:var(--sub);margin-bottom:8px}
 
@@ -541,6 +547,7 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
       <div class="rawbar" id="rawBar" hidden><span>말한 그대로의 원문이에요</span><button id="rawBack">정리된 글 보기</button></div>
       <div class="d-body" id="dBody"></div>
     </div>
+    <div class="editbar"><button id="editCancel">취소</button><button id="editDone">수정 완료</button></div>
     <div class="dnav">
       <button id="prevD"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span></span></button>
       <button id="nextD"><span></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -608,7 +615,7 @@ h1{font-size:22px;font-weight:700;margin-bottom:22px}
   <!-- 경험 카드 (STAR) -->
   <div class="dim" id="cardDim"><div class="modal cpop" id="cardPop"></div></div>
 
-  <div class="loading" id="loading"><div class="floader" id="aiLoader"></div>그림일기를 그리고 있어요…</div>
+  <div class="loading" id="loading"><div class="floader" id="aiLoader"></div><span id="loadMsg">그림일기를 그리고 있어요…</span></div>
   <div class="toast" id="toast"></div>
 
   <nav class="tabbar">
@@ -738,7 +745,7 @@ $('#moodDim').onclick=e=>{if(e.target.id==='moodDim')$('#moodDim').classList.rem
 $('#confirm').onclick=async()=>{
   const raw=$('#txt').value.trim(),date=$('#dateIn').value||defaultDate();
   if(date>ymd(new Date())){toast('미래 날짜에는 쓸 수 없어요');return}
-  $('#moodDim').classList.remove('on');$('#loading').classList.add('on');
+  $('#moodDim').classList.remove('on');$('#loadMsg').textContent='그림일기를 그리고 있어요…';$('#loading').classList.add('on');
   const ai=await processDiary(raw,date);
   const id='d'+Date.now();
   db.diaries=db.diaries.filter(d=>d.date!==date||!confirmReplace(d)); // 같은 날짜는 하나만
@@ -801,9 +808,8 @@ function openDiary(id){
   $('#dMood').innerHTML=face(cur.mood);
   $('#dPic').innerHTML=cur.photo?`<img src="${cur.photo}" alt="">`:`<span class="ph">${face(cur.mood)}</span>`; // 기분별 기본 이미지 자리
   $('#playBtn').hidden=!hasAudio(cur);
-  $('#dTitle').value=cur.title;$('#dBody').contentEditable=false;setRaw(false);
-  const cs=db.cards.filter(c=>c.diaryId===id);
-  $('#dCards').innerHTML=cs.length?'<p>이 일기에서 나온 경험 카드</p>'+cs.map(cardHTML).join(''):'';
+  $('#dTitle').value=cur.title;setEditing(false);setRaw(false);
+  refreshDiaryCards();
   // 어제/내일 이동: 일기가 있는 가장 가까운 앞뒤 날짜로
   const [pv,nx]=adjDiaries(cur),lbl=d=>{const t=new Date(d.date+'T00:00'),y=new Date(cur.date+'T00:00');
     const diff=Math.round((t-y)/864e5);return diff===-1?'어제':diff===1?'내일':`${t.getMonth()+1}월 ${t.getDate()}일`};
@@ -822,11 +828,42 @@ $('#prevD').onclick=()=>goDiary(-1);$('#nextD').onclick=()=>goDiary(1);
   el.addEventListener('touchend',e=>{if(x0==null||$('#dBody').isContentEditable)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
     if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)goDiary(dx>0?-1:1)},{passive:true});
 })();
-$('#closeSheet').onclick=()=>{stopAudio();$('#sheet').classList.remove('on');renderCal()};
+$('#closeSheet').onclick=()=>{stopAudio();if($('#sheet').classList.contains('editing'))toast('수정하던 내용은 저장되지 않았어요');setEditing(false);$('#sheet').classList.remove('on');renderCal()};
 $('#dTitle').onchange=e=>{cur.title=e.target.value;save()};
 $('#moreBtn').onclick=()=>$('#menu').classList.toggle('on');
-$('#mEdit').onclick=()=>{$('#menu').classList.remove('on');setRaw(false);const b=$('#dBody');b.contentEditable=true;b.focus();
-  b.onblur=()=>{cur.text=b.innerText;save();b.contentEditable=false;toast('수정했어요')}};
+// 수정: [수정 완료]를 눌러야 저장하고 경험 카드를 다시 정리함 (키보드를 내리거나 다른 곳을 눌러도 수정은 계속)
+function setEditing(on){const b=$('#dBody');b.contentEditable=on;$('#sheet').classList.toggle('editing',on)}
+$('#mEdit').onclick=()=>{$('#menu').classList.remove('on');setRaw(false);setEditing(true);const b=$('#dBody');b.focus();
+  const r=document.createRange();r.selectNodeContents(b);r.collapse(false);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)};
+$('#editCancel').onclick=()=>{setEditing(false);$('#dBody').textContent=cur.text;toast('수정을 취소했어요')};
+$('#editDone').onclick=()=>{const t=$('#dBody').innerText.trim();
+  if(!t){toast('내용을 입력해 주세요');return}
+  setEditing(false);
+  if(t===(cur.text||'').trim()){$('#dBody').textContent=cur.text;toast('바뀐 내용이 없어요');return}
+  cur.text=t;save();$('#dBody').textContent=t;reanalyze(cur)};
+// 수정한 글로 경험 카드를 다시 만들기 — 실패하면 기존 카드를 그대로 둠
+async function reanalyze(d){
+  $('#loadMsg').textContent='수정한 일기로 경험 카드를 다시 정리하고 있어요…';$('#loading').classList.add('on');
+  try{
+    const r=await fetch('/api/process',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({raw:d.text,date:d.date,mode:'cards'})});
+    const res=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(res.error||`서버 오류 ${r.status}`);
+    const cards=Array.isArray(res.cards)?res.cards:[],old=db.cards.filter(c=>c.diaryId===d.id).length;
+    const stamp=Date.now().toString(36);
+    db.cards=db.cards.filter(c=>c.diaryId!==d.id);
+    cards.forEach((c,i)=>db.cards.push({id:d.id+'r'+stamp+i,diaryId:d.id,...c}));
+    save();
+    toast(cards.length?`수정했어요 · 경험 카드 ${cards.length}장으로 다시 정리했어요`:old?'수정했어요 · 이 일기에서는 경험 카드가 나오지 않았어요':'수정했어요');
+  }catch(e){
+    console.error('경험 카드 다시 정리 실패:',e.message);
+    toast(`글은 수정했지만 경험 카드는 그대로예요(${e.message})`);
+  }finally{
+    $('#loading').classList.remove('on');
+    if(cur===d&&$('#sheet').classList.contains('on'))refreshDiaryCards();
+  }
+}
+function refreshDiaryCards(){const cs=db.cards.filter(c=>c.diaryId===cur.id);
+  $('#dCards').innerHTML=cs.length?'<p>이 일기에서 나온 경험 카드</p>'+cs.map(cardHTML).join(''):''}
 // 원문 글 보기: 일기 본문 자리에서 정리본 ↔ 원문을 바꿔 보여줌
 let showRaw=false;
 function setRaw(on){showRaw=on&&!!cur.raw;

@@ -121,6 +121,16 @@ export default async function handler(req, res) {
   // 날짜는 AI가 아니라 코드가 붙임
   const date = /^\d{4}-\d{2}-\d{2}$/.test(req.body?.date) ? req.body.date : new Date().toISOString().slice(0, 10);
 
+  // 일기 수정 후 다시 분석: 사용자가 고친 글은 그대로 두고 경험 분석(호출 2)만 다시 함
+  if (req.body?.mode === 'cards') {
+    try {
+      return res.status(200).json({ cards: toCards(await analyze(raw, date)) });
+    } catch (e) {
+      console.error('경험 분석 실패:', e);
+      return res.status(502).json({ error: `경험 분석 실패: ${e.message}` });
+    }
+  }
+
   // 두 호출을 동시에
   const [c, a] = await Promise.allSettled([clean(raw), analyze(raw, date)]);
   if (c.status === 'rejected') console.error('정리 실패:', c.reason);
